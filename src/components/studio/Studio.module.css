@@ -1,14 +1,24 @@
 .studio { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; background: var(--bg); color: #faf9f6; }
 .side { position: sticky; top: 0; display: flex; flex-direction: column; gap: .4rem; height: 100vh; padding: 1.8rem 1.2rem; border-right: 1px solid var(--line); }
-.side > strong { margin-bottom: 1.4rem; font-size: 1.15rem; font-weight: 600; }
+.side .brand { justify-content: flex-start; gap: .7rem; margin-bottom: 1.4rem; font-size: 1.05rem; font-weight: 600; }
+.brand img { width: 28px; height: 28px; object-fit: contain; }
 .side nav { display: grid; gap: .2rem; margin-bottom: auto; }
 .side a { display: flex; justify-content: space-between; align-items: center; padding: .6rem .8rem; border-radius: 10px; }
 .side a:hover { background: #1d1a18; color: var(--accent); }
 .side b, .list b { padding: .1rem .55rem; border-radius: 50px; background: var(--accent); color: #17120f; font-size: .75rem; }
 .quiet { color: var(--muted); font-size: .9rem; }
-.main { display: grid; gap: 3.5rem; width: min(100%, 76rem); padding: clamp(1.2rem, 4vw, 3rem); }
+.content { min-width: 0; }
+.banner > header { padding-top: 7rem; }
+.banner > header > div:last-child { width: auto; padding: 0 clamp(1.2rem, 4vw, 3rem) 2.2rem; }
+.banner h1 { font-size: clamp(2.8rem, 6vw, 5rem); }
+.main { display: grid; gap: 3.5rem; width: min(100%, 82rem); padding: clamp(1.2rem, 4vw, 3rem); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; }
+.stat { display: grid; gap: .3rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); border-radius: 16px; background: #1d1a18; }
+.stat:hover { border-color: var(--accent); }
+.stat strong { font: 400 2.6rem/1 var(--font-display); }
+.stat span { font: .7rem/1.4 "Geist Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .main section { display: grid; gap: 1rem; min-width: 0; scroll-margin-top: 1.5rem; }
-.main h2 { font-size: 1.8rem; font-weight: 500; letter-spacing: -.02em; }
+.main h2 { font: 400 2.4rem/1.1 var(--font-display); letter-spacing: -.01em; }
 .main p, .link { color: var(--muted); }
 .link { justify-self: start; text-decoration: underline; font-size: .9rem; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }

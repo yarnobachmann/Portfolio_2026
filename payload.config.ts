@@ -38,8 +38,13 @@ export default buildConfig({
   graphQL: { disable: true },
   admin: {
     user: Users.slug,
+    theme: 'dark',
     meta: { titleSuffix: ' | My website', icons: [{ rel: 'icon', type: 'image/png', url: '/assets/logo-wolf.png' }] },
-    components: { views: { dashboard: { Component: '/src/payload/admin-ui/ToStudio#ToStudio' } } },
+    components: {
+      graphics: { Logo: '/src/payload/admin-ui/Brand#Logo', Icon: '/src/payload/admin-ui/Brand#Icon' },
+      beforeLogin: ['/src/payload/admin-ui/LoginWall#LoginWall'],
+      views: { dashboard: { Component: '/src/payload/admin-ui/ToStudio#ToStudio' } },
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },

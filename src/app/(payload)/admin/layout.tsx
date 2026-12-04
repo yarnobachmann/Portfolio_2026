@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { RootLayout } from '@payloadcms/next/layouts'
 import '@payloadcms/next/css'
+import '../../../payload/admin-ui/theme.css'
 import { importMap } from './importMap'
 import { serverFunction } from './serverFunction'
 

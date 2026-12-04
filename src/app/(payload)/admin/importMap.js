@@ -25,9 +25,14 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ToStudio as ToStudio_41790068ee1b25497e50c4a43b979606 } from '../../../../src/payload/admin-ui/ToStudio'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { Logo as Logo_brand, Icon as Icon_brand } from '../../../../src/payload/admin-ui/Brand'
+import { LoginWall as LoginWall_brand } from '../../../../src/payload/admin-ui/LoginWall'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/src/payload/admin-ui/Brand#Logo": Logo_brand,
+  "/src/payload/admin-ui/Brand#Icon": Icon_brand,
+  "/src/payload/admin-ui/LoginWall#LoginWall": LoginWall_brand,
   "/src/payload/admin-ui/RowName#RowName": RowName_7baf171d8cd1ccf7cff4a791df7afe89,
   "/src/payload/admin-ui/PathPreview#PathPreview": PathPreview_bb2711625f17fb6e660897c2058c17c1,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

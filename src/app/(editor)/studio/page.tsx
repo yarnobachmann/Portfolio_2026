@@ -1,8 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @next/next/no-img-element */
 import type { Metadata } from 'next'
+import PageHeader from '@/components/PageHeader'
+import WallBanner from '@/components/WallBanner'
 import { AddPhotos, NewProject } from '@/components/studio/Actions'
 import styles from '@/components/studio/Studio.module.css'
 import { channelSlug } from '@/lib/channel-slug'
+import { getCovers } from '@/lib/cms/covers'
 import { requireOwner } from '@/lib/editor/owner'
 import { pageDefs } from '@/lib/editor/pages'
 
@@ -31,6 +34,13 @@ export default async function Studio() {
     payload.count({ collection: 'messages', where: { status: { equals: 'new' } }, ...own }),
     payload.findGlobal({ slug: 'streaming', depth: 0, ...own }),
   ])
+  const covers = await getCovers()
+  const stats: [number, string, string][] = [
+    [projects.totalDocs, 'Projects', '#projects'],
+    [photos.totalDocs, 'Photos', '#photos'],
+    [streaming.channels?.length ?? 0, 'Channels', '#streaming'],
+    [unread.totalDocs, 'New messages', '#messages'],
+  ]
   const filters: string[] = payload.collections.gallery.config.fields.flatMap(function options(field: any): string[] {
     if (field.name === 'filter') return field.options.map((option: any) => option.value ?? option)
     return (field.fields ?? field.tabs ?? []).flatMap(options)
@@ -39,13 +49,20 @@ export default async function Studio() {
   return (
     <div className={styles.studio}>
       <aside className={styles.side}>
-        <strong>My website</strong>
+        <a className={styles.brand} href="/studio"><img src="/assets/logo-wolf.png" alt="" />My website</a>
         <nav>{nav.map(([id, label]) => <a key={id} href={`#${id}`}>{label}{id === 'messages' && unread.totalDocs > 0 && <b>{unread.totalDocs}</b>}</a>)}</nav>
         <a className={styles.quiet} href="/" target="_blank" rel="noreferrer">View website</a>
         <a className={styles.quiet} href="/admin/logout">Sign out</a>
       </aside>
 
+      <div className={styles.content}>
+      <div className={styles.banner}>
+        <PageHeader eyebrow="Dashboard" title="Welcome back" intro="Everything on your website, in one place." backdrop={<WallBanner images={covers} />} />
+      </div>
       <main className={styles.main}>
+        <div className={styles.stats}>
+          {stats.map(([count, label, href]) => <a key={label} className={styles.stat} href={href}><strong>{count}</strong><span>{label}</span></a>)}
+        </div>
         <section id="pages">
           <h2>Pages</h2>
           <p>Open a page and type directly on it.</p>
@@ -113,6 +130,7 @@ export default async function Studio() {
           </div>
         </section>
       </main>
+      </div>
     </div>
   )
 }

@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap');
+
+/* The admin in the portfolio's colours and type. Payload's own styles sit in a layer, so these win. */
+html[data-theme='dark'] {
+  --theme-bg: #151312;
+  --theme-input-bg: #12100f;
+  --theme-elevation-0: #151312;
+  --theme-elevation-50: #1d1a18;
+  --theme-elevation-100: #24201d;
+  --theme-elevation-150: #2d2824;
+  --theme-elevation-200: #36302b;
+  --theme-elevation-250: #403a34;
+  --theme-elevation-300: #4b443d;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --style-radius-s: 8px;
+  --style-radius-m: 10px;
+  --style-radius-l: 16px;
+}
+
+html[data-theme='dark'] h1 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -.01em; }
+html[data-theme='dark'] .btn--style-primary { --bg-color: #ff5f7e; --color: #17120f; border-radius: 50px; font-weight: 600; }
+html[data-theme='dark'] .btn--style-primary:hover { --bg-color: #ff7a93; --color: #17120f; }
+html[data-theme='dark'] a:focus-visible, html[data-theme='dark'] button:focus-visible, html[data-theme='dark'] input:focus-visible { outline: 2px solid #ff5f7e; outline-offset: 2px; }
+.brand-icon { width: 20px; height: 20px; object-fit: contain; }
+
+/* Login, logout and password screens */
+.template-minimal { position: relative; isolation: isolate; background: #151312; }
+.template-minimal__wrap { width: min(100%, 26rem); padding: 2.2rem; border: 1px solid rgba(226, 226, 226, .12); border-radius: 20px; background: #1b1816; }
+.login-wall { position: fixed; inset: 0; z-index: -1; }
+.login__brand { margin-bottom: 1.8rem; }
+.brand { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+.brand img { width: 56px; height: 56px; object-fit: contain; }
+.brand p { margin: .6rem 0 0; font: .72rem/1.5 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff5f7e; }
+.brand h1 { margin: 0; font-size: 3rem; line-height: 1; }
+.login__form .btn { width: 100%; }
