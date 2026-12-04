@@ -1,0 +1,31 @@
+/* Puck ships light only: turn its palette around and use the site's accent. Unlayered, so it wins. */
+:root {
+  color-scheme: dark;
+  --puck-color-white: #1d1a18;
+  --puck-color-black: #faf9f6;
+  --puck-color-grey-01: #faf9f6;
+  --puck-color-grey-02: #eeebe6;
+  --puck-color-grey-03: #ddd8d2;
+  --puck-color-grey-04: #c6c0b9;
+  --puck-color-grey-05: #ada69f;
+  --puck-color-grey-06: #8f8882;
+  --puck-color-grey-07: #716a65;
+  --puck-color-grey-08: #554f4a;
+  --puck-color-grey-09: #3a3531;
+  --puck-color-grey-10: #2c2825;
+  --puck-color-grey-11: #151312;
+  --puck-color-grey-12: #1a1716;
+  --puck-color-azure-01: color-mix(in srgb, var(--accent) 15%, #fff);
+  --puck-color-azure-02: color-mix(in srgb, var(--accent) 35%, #fff);
+  --puck-color-azure-03: color-mix(in srgb, var(--accent) 65%, #fff);
+  --puck-color-azure-04: var(--accent);
+  --puck-color-azure-05: var(--accent);
+  --puck-color-azure-06: color-mix(in srgb, var(--accent) 80%, #1d1a18);
+  --puck-color-azure-07: color-mix(in srgb, var(--accent) 65%, #1d1a18);
+  --puck-color-azure-08: color-mix(in srgb, var(--accent) 50%, #1d1a18);
+  --puck-color-azure-09: color-mix(in srgb, var(--accent) 35%, #1d1a18);
+  --puck-color-azure-10: color-mix(in srgb, var(--accent) 22%, #1d1a18);
+  --puck-color-azure-11: color-mix(in srgb, var(--accent) 14%, #1d1a18);
+  --puck-color-azure-12: color-mix(in srgb, var(--accent) 8%, #1d1a18);
+  --puck-color-overlay-backdrop: rgb(0 0 0 / 75%);
+}

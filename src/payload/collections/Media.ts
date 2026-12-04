@@ -3,6 +3,8 @@ import { isAdmin, publicRead } from '../access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'File', plural: 'Uploaded files' },
+  admin: { group: 'Files', description: "Files you upload here. Pictures that came with the website are shown as previews on the pages that use them.", },
   access: {
     read: publicRead,
     create: isAdmin,
@@ -17,13 +19,17 @@ export const Media: CollectionConfig = {
       { name: 'large', width: 1920, height: 1440, position: 'centre' },
     ],
     adminThumbnail: 'thumbnail',
-    mimeTypes: ['image/*'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'video/mp4', 'video/webm'],
+  },
+  hooks: {
+    beforeChange: [({ data, req }) => ({ ...data, alt: data.alt || req.file?.name?.replace(/\.[^.]+$/, '') })],
   },
   fields: [
     {
       name: 'alt',
+      label: 'Description',
       type: 'text',
-      required: true,
+      admin: { description: 'What is in the picture. Left empty, the file name is used.' },
     },
     {
       name: 'caption',

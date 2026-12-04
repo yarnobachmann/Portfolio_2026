@@ -10,6 +10,7 @@ export const Technologies: CollectionConfig = {
     delete: isAdmin,
   },
   admin: {
+    group: 'Settings', hidden: true, 
     useAsTitle: 'name',
   },
   fields: [

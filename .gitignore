@@ -23,3 +23,7 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Private notes and database dumps
+obsidian brain/
+*.sql

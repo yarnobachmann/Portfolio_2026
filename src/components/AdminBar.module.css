@@ -1,0 +1,2 @@
+.bar { position: fixed; left: 1rem; bottom: 1rem; z-index: 200; display: flex; gap: .4rem; }
+.bar a { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.6rem; padding: 0 1rem; border-radius: 50px; background: #ff5f7e; color: #17120f; font-size: .88rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }

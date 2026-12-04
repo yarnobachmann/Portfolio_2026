@@ -3,6 +3,7 @@ import { isAdmin, publicRead } from '../access'
 
 export const Experience: CollectionConfig = {
   slug: 'experience',
+  labels: { singular: 'Job or study', plural: 'Jobs and studies' },
   access: {
     read: publicRead,
     create: isAdmin,
@@ -10,6 +11,7 @@ export const Experience: CollectionConfig = {
     delete: isAdmin,
   },
   admin: {
+    group: 'My work', 
     useAsTitle: 'role',
     defaultColumns: ['role', 'company', 'period'],
   },
@@ -28,7 +30,12 @@ export const Experience: CollectionConfig = {
       name: 'period',
       type: 'text',
       required: true,
-      admin: { description: 'e.g. "2024 — Present"' },
+      admin: { description: 'e.g. "2024 - Present"' },
+    },
+    {
+      name: 'type',
+      type: 'select',
+      options: ['work', 'education', 'freelance'],
     },
     {
       name: 'description',

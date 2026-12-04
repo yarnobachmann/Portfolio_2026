@@ -3,6 +3,8 @@ import { isAdmin, publicRead } from '../access'
 
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
+  label: 'Menu',
+  admin: { group: 'Settings', },
   access: {
     read: publicRead,
     update: isAdmin,
@@ -24,8 +26,9 @@ export const Navigation: GlobalConfig = {
         },
       ],
       defaultValue: [
-        { label: 'Work', href: '/projects' },
+        { label: 'Projects', href: '/projects' },
         { label: 'Gallery', href: '/gallery' },
+        { label: 'Streaming', href: '/streaming' },
         { label: 'Contact', href: '/contact' },
       ],
     },

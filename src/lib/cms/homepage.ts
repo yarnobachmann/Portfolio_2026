@@ -11,6 +11,8 @@ export type CMSStat = { value: number; suffix?: string; label: string }
 
 export type CMSHomepage = {
   heroImage?: { url: string; alt?: string } | null
+  heroCutout?: { url: string } | number | null
+  layout?: unknown[] | null
   heroEyebrow: string
   heroLine1: string
   heroLine2: string
@@ -33,6 +35,13 @@ export type CMSHomepage = {
   stats: CMSStat[]
   aboutTitle: string
   aboutBody: string
+  nowEnabled?: boolean
+  nowAvailabilityLabel?: string
+  nowLocationNote?: string
+  nowBuildingTitle?: string
+  nowBuildingStack?: string
+  nowShootingTitle?: string
+  nowShootingNote?: string
 }
 
 const defaults: CMSHomepage = {
@@ -40,7 +49,7 @@ const defaults: CMSHomepage = {
   heroLine1: 'photographer',
   heroLine2: '& developer.',
   heroSubtitle: 'Photographer & Developer',
-  heroBody: 'Based in the Netherlands — creating visual work and building digital products.',
+  heroBody: 'Based in the Netherlands, creating visual work and building digital products.',
   heroShowParticles: true,
   heroSidePanelEnabled: true,
   heroSidePanelEyebrow: 'Available now',

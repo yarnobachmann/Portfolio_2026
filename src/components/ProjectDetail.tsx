@@ -1,114 +1,188 @@
 'use client'
 
-import { useRef } from 'react'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
-import { useRouter } from 'next/navigation'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
-import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react'
-import type { CMSProject } from '@/lib/cms/projects'
 
-gsap.registerPlugin(useGSAP)
+import Blocks, { blockId } from './Blocks'
+import { choiceLabel } from '@/lib/labels'
+import { useCopy } from './CopyProvider'
+import Image from 'next/image'
+import Link from 'next/link'
+import type { CMSProject, ProjectImage } from '@/lib/cms/projects'
+import ProjectVisuals from './ProjectVisuals'
+import { CaseStudyToc } from './CaseStudyToc'
+import CodeExample from './CodeExample'
+import WallBanner from './WallBanner'
+import { safeUrl } from '@/lib/safe-url'
+import styles from './ProjectDetail.module.css'
 
-export default function ProjectDetail({ project }: { project: CMSProject }) {
-  const router = useRouter()
-  const containerRef = useRef<HTMLDivElement>(null)
-  const { isMobile, px } = useBreakpoint()
+export type NextProject = { title: string; slug: string }
 
-  useGSAP(() => {
-    const tl = gsap.timeline()
-    tl.from('.detail-back', { x: -18, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.1)
-    tl.from('.detail-tag', { x: -14, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.18)
-    tl.from('.detail-title', { y: 32, opacity: 0, duration: 0.82, ease: 'power4.out' }, 0.24)
-    tl.from('.detail-meta', { y: 16, opacity: 0, stagger: 0.08, duration: 0.55, ease: 'power3.out' }, 0.44)
-    tl.from('.detail-tech', { y: 12, opacity: 0, stagger: 0.05, duration: 0.45, ease: 'power3.out' }, 0.56)
-    tl.from('.detail-actions', { y: 16, opacity: 0, duration: 0.5, ease: 'power3.out' }, 0.72)
-    tl.from('.detail-content', { y: 24, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.6)
-  }, { scope: containerRef })
+/** All the words inside a rich text block. */
+const plainText = (node?: { text?: string; children?: unknown[] }): string =>
+  node ? [node.text, ...((node.children ?? []) as { text?: string }[]).map(plainText)].filter(Boolean).join(' ') : ''
+
+export default function ProjectDetail({ project, next, covers = [], slot }: {
+  /** The page editor's blocks. */
+  slot?: React.ReactNode
+  covers?: string[]
+  project: CMSProject
+  next?: NextProject
+}) {
+  const copy = useCopy()
+  const study = project.study
+  const blocks = project.blocks ?? []
+  const examples = project.examples ?? []
+  const liveUrl = safeUrl(project.url)
+  const codeUrl = safeUrl(project.github)
+  const cover = typeof project.image === 'object' && project.image?.url ? project.image : null
+  const hero = study?.hero ?? cover
+  const chapters = study?.chapters ?? project.sections?.map(section => ({
+    ...section, visuals: [] as ProjectImage[], steps: undefined, video: undefined, paragraphs: undefined,
+  })) ?? []
+  const storyImages = new Set([...chapters.flatMap(chapter => chapter.visuals), ...blocks.flatMap(block => block.pictures)].map(image => image.url))
+  const extraImages = (project.screens ?? []).filter(image => image.url !== hero?.url && !storyImages.has(image.url))
+  // Count what the page actually shows: the blocks when there are any, otherwise the older story fields.
+  const story = blocks.length
+    ? blocks.flatMap(block => [block.heading, plainText(block.body?.root), block.explanation, block.note])
+    : [...chapters.flatMap(chapter => [chapter.text, ...(chapter.paragraphs ?? [])]), study?.result]
+  const readingWords = [study?.intro, ...story].filter(Boolean).join(' ').split(/\s+/).filter(Boolean).length
+  // The banner is built from this project's own pictures; a short set is repeated to fill the wall.
+  const own = [...new Set([hero?.url, project.thumbnail?.url, ...storyImages, ...(project.screens ?? []).map(image => image.url)]
+    .filter((url): url is string => Boolean(url)))]
+  // Projects with only a few pictures are filled up with covers of other work.
+  const wall = own.length >= 6 ? own : [...new Set([...own, ...covers])].slice(0, 12)
+  const chapterId = (index: number) => 'chapter-' + (index + 1)
 
   return (
-    <div ref={containerRef} style={{ paddingTop: '68px', minHeight: '100vh' }}>
-      <div style={{ padding: `64px ${px} 100px`, maxWidth: '900px', margin: '0 auto' }}>
-
-        {/* Back */}
-        <button
-          className="detail-back"
-          onClick={() => router.push('/projects')}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', color: '#aaa7a3', cursor: 'pointer', fontFamily: 'DM Sans, sans-serif', fontSize: '13px', marginBottom: '40px', transition: 'color 0.15s ease' }}
-          onMouseEnter={e => { e.currentTarget.style.color = '#faf9f6' }}
-          onMouseLeave={e => { e.currentTarget.style.color = '#aaa7a3' }}
-        >
-          <ArrowLeft size={14} strokeWidth={1.5} />
-          Back to projects
-        </button>
-
-        {/* Tag */}
-        <div className="detail-tag" style={{ marginBottom: '18px' }}>
-          <span style={{ fontSize: '10px', letterSpacing: '1.8px', textTransform: 'uppercase', background: project.accent ? 'rgba(255,95,126,0.2)' : 'rgba(255,255,255,0.085)', color: project.accent ? '#ffb35c' : '#aaa7a3', border: `1px solid ${project.accent ? 'rgba(255,95,126,0.42)' : 'rgba(226,226,226,0.18)'}`, borderRadius: '4px', padding: '4px 10px', fontFamily: 'DM Sans, sans-serif' }}>
-            {project.tag}
-          </span>
-        </div>
-
-        {/* Title */}
-        <h1 className="detail-title" style={{ fontSize: 'clamp(36px, 5vw, 60px)', fontWeight: 400, color: '#faf9f6', fontFamily: 'DM Sans, sans-serif', letterSpacing: '-2px', lineHeight: 1.05, marginBottom: '28px' }}>
-          {project.title}
-        </h1>
-
-        {/* Meta */}
-        <div style={{ display: 'flex', gap: isMobile ? '16px' : '32px', marginBottom: '28px' }}>
-          <div className="detail-meta" style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            <span style={{ fontSize: '11px', color: '#7c7771', letterSpacing: '1.4px', textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif' }}>Year</span>
-            <span style={{ fontSize: '15px', color: '#faf9f6', fontFamily: 'DM Sans, sans-serif' }}>{project.year}</span>
+    <main className={styles.page} data-tone={study?.tone ?? 'rust'}>
+      <div data-edit="hero,image,title,tag,year,tech,url,github,screens" className={styles.banner}>
+        <WallBanner images={wall} />
+        <div className={styles.frame}>
+        <Link className={styles.back} href="/projects"><span aria-hidden="true">←</span> {copy.projectBackLabel}</Link>
+        <header className={styles.header}>
+          <div className={styles.headerCopy}>
+            <p className={styles.eyebrow}>{study?.focus ?? choiceLabel(copy, 'tag', project.tag)}</p>
+            <h1>{project.title}</h1>
+            {study && <p className={styles.lead}>{study.headline}</p>}
           </div>
-          <div className="detail-meta" style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            <span style={{ fontSize: '11px', color: '#7c7771', letterSpacing: '1.4px', textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif' }}>Category</span>
-            <span style={{ fontSize: '15px', color: '#faf9f6', fontFamily: 'DM Sans, sans-serif' }}>{project.tag}</span>
-          </div>
-        </div>
-
-        {/* Tech stack */}
-        {project.tech?.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '32px' }}>
-            {project.tech.map((t, i) => (
-              <span key={i} className="detail-tech" style={{ fontSize: '12px', color: '#aaa7a3', background: 'rgba(255,255,255,0.075)', border: '1px solid rgba(226,226,226,0.16)', borderRadius: '4px', padding: '4px 10px', fontFamily: 'Geist Mono, monospace', letterSpacing: '-0.2px' }}>
-                {t.label}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Action links */}
-        {(project.url || project.github) && (
-          <div className="detail-actions" style={{ display: 'flex', gap: '10px', marginBottom: '48px' }}>
-            {project.url && (
-              <a href={project.url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', background: 'linear-gradient(135deg, #ff5f7e, #7c2941)', color: '#faf9f6', border: 'none', borderRadius: '50px', padding: '11px 24px', fontFamily: 'DM Sans, sans-serif', fontSize: '14px', fontWeight: 500, textDecoration: 'none', transition: 'filter 0.18s ease, transform 0.18s ease', boxShadow: 'rgba(255,95,126,0.24) 0 10px 28px' }}
-                onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-                onMouseLeave={e => { e.currentTarget.style.filter = ''; e.currentTarget.style.transform = '' }}
-              >
-                View live
-                <ArrowUpRight size={14} strokeWidth={1.5} />
-              </a>
-            )}
-            {project.github && (
-              <a href={project.github} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', background: 'rgba(255,255,255,0.085)', color: '#c8c2bb', border: '1px solid rgba(226,226,226,0.18)', borderRadius: '50px', padding: '11px 24px', fontFamily: 'DM Sans, sans-serif', fontSize: '14px', fontWeight: 500, textDecoration: 'none', transition: 'background 0.18s ease, color 0.18s ease' }}
-                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.13)'; e.currentTarget.style.color = '#faf9f6' }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.085)'; e.currentTarget.style.color = '#c8c2bb' }}
-              >
-                <Github size={14} strokeWidth={1.5} />
-                View code
-              </a>
+          <div className={styles.headerAside}>
+            <p className={styles.summary}>{project.desc}</p>
+            <ul className={styles.meta} aria-label="Project details">
+              {project.year && <li>{project.year}</li>}
+              {readingWords > 0 && <li>{Math.ceil(readingWords / 200)} {copy.projectReadLabel}</li>}
+              {project.tech?.map(item => <li key={item.label}>{item.label}</li>)}
+            </ul>
+            {(liveUrl || codeUrl) && (
+              <div className={styles.actions}>
+                {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">{copy.projectVisitLabel} <span aria-hidden="true">↗</span></a>}
+                {codeUrl && <a href={codeUrl} target="_blank" rel="noopener noreferrer">{copy.projectCodeLabel} <span aria-hidden="true">↗</span></a>}
+              </div>
             )}
           </div>
-        )}
-
-        {/* Description / content */}
-        <div className="detail-content" style={{ borderTop: '1px solid rgba(226,226,226,0.12)', paddingTop: '40px' }}>
-          <p style={{ fontSize: '17px', color: '#c8c2bb', lineHeight: 1.75, fontFamily: 'DM Sans, sans-serif' }}>
-            {project.desc}
-          </p>
+        </header>
         </div>
-
       </div>
-    </div>
+
+      <div className={styles.frame}>
+        {hero && (
+          <figure data-edit="hero,image" className={styles.hero} data-compact={Boolean(hero.width && hero.height && hero.width / hero.height < 1.18)}>
+            <div className={styles.heroMedia}>
+              <Image src={hero.url} alt={hero.alt || project.title} width={hero.width ?? 1440} height={hero.height ?? 900}
+                sizes="(max-width: 720px) 94vw, (max-width: 1400px) 92vw, 1280px" preload
+                unoptimized={!hero.url.startsWith('/project-media/')} />
+            </div>
+            {hero.alt && <figcaption>{hero.alt}</figcaption>}
+          </figure>
+        )}
+
+        {(slot || blocks.length > 0 || chapters.length > 0 || examples.length > 0) && (
+          <div className={styles.body}>
+            <CaseStudyToc
+              className={styles.toc}
+              eyebrowClassName={styles.eyebrow}
+              entries={blocks.length ? blocks.flatMap((block, index) => block.heading ? [{ id: blockId(index), title: block.heading }] : []) : [
+                ...chapters.map((chapter, index) => ({ id: chapterId(index), title: chapter.title })),
+                ...(examples.length ? [{ id: 'from-the-source', title: copy.projectSourceTitle }] : []),
+                ...(study?.result ? [{ id: 'project-result', title: copy.projectResultTitle }] : []),
+              ]}
+            />
+            <article className={styles.chapters} aria-label={project.title}>
+              {study?.intro && <p className={styles.articleIntro}>{study.intro}</p>}
+              {slot ?? (blocks.length > 0 ? <Blocks blocks={blocks} /> : <>
+              {chapters.map((chapter, index) => {
+                const visuals = chapter.visuals.filter(image => image.url !== hero?.url)
+                const [development, ...followUp] = chapter.paragraphs ?? []
+                return (
+                  <section key={chapter.title} id={chapterId(index)} className={styles.chapter}>
+                    <h2>{chapter.title}</h2>
+                    <div className={styles.prose}>
+                      <p>{chapter.text}</p>
+                      {development && <p>{development}</p>}
+                    </div>
+                    {chapter.steps && (
+                      <ol className={styles.steps} aria-label="Development example">
+                        {chapter.steps.map(step => <li key={step}>{step}</li>)}
+                      </ol>
+                    )}
+                    {chapter.video && (
+                      <figure className={styles.film}>
+                        <video controls playsInline preload="none" poster={chapter.video.poster} aria-label={chapter.video.caption}>
+                          <source src={chapter.video.src} type="video/mp4" />
+                        </video>
+                        <figcaption>{chapter.video.caption}</figcaption>
+                      </figure>
+                    )}
+                    {visuals.length > 0 && <ProjectVisuals visuals={visuals} title={chapter.title} />}
+                    {followUp.length > 0 && (
+                      <div className={styles.prose}>
+                        {followUp.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                      </div>
+                    )}
+                  </section>
+                )
+              })}
+              {examples.length > 0 && (
+                <section className={styles.chapter} id="from-the-source">
+                  <h2>{copy.projectSourceTitle}</h2>
+                  {examples.map(example => <CodeExample key={example.title} example={example} />)}
+                </section>
+              )}
+              {study?.result && (
+                <section className={styles.result} id="project-result">
+                  <h2>{copy.projectResultTitle}</h2>
+                  <div className={styles.prose}><p>{study.result}</p></div>
+                </section>
+              )}
+              </>)}
+            </article>
+          </div>
+        )}
+
+        {extraImages.length > 0 && (
+          <section data-edit="screens" className={styles.additional}>
+            <h2>{copy.projectMoreTitle}</h2>
+            <ProjectVisuals visuals={extraImages} title={copy.projectMoreTitle} />
+          </section>
+        )}
+
+        {study?.related && (
+          <section data-edit="relatedTitle,related" className={styles.related}>
+            <h2>{study.related.title}</h2>
+            <ul>{study.related.projects.map(related => (
+              <li key={related.slug}><Link href={'/projects/' + related.slug}>
+                {related.title} <span aria-hidden="true">↗</span>
+              </Link></li>
+            ))}</ul>
+          </section>
+        )}
+
+        <nav className={styles.end} aria-label="More projects">
+          <Link className={styles.back} href="/projects"><span aria-hidden="true">←</span> {copy.projectBackLabel}</Link>
+          {next && <Link className={styles.next} href={'/projects/' + next.slug}>
+            <span className={styles.eyebrow}>{copy.projectNextLabel}</span>
+            <span>{next.title} <span aria-hidden="true">↗</span></span>
+          </Link>}
+        </nav>
+      </div>
+    </main>
   )
 }

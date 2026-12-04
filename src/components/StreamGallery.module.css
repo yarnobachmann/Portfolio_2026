@@ -1,0 +1,61 @@
+.viewer { margin-top: 2rem; }
+.screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 24px; background: var(--stage); }
+.screen img { width: 100%; height: 100%; object-fit: contain; animation: appear .35s ease; }
+.screen figcaption { position: absolute; left: 1rem; bottom: 1rem; max-width: calc(100% - 2rem); padding: .5rem 1rem; border-radius: 50px; background: rgba(18, 15, 13, .85); font-size: .9rem; }
+.strip { display: flex; gap: .7rem; margin-top: .8rem; padding: 3px; overflow-x: auto; }
+.strip button { flex: 0 0 clamp(7rem, 13vw, 10rem); overflow: hidden; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: 12px; background: var(--stage); opacity: .55; cursor: pointer; transition: opacity .2s, border-color .2s; }
+.strip button:hover { opacity: 1; }
+.strip button[aria-pressed="true"] { border-color: var(--channel); opacity: 1; }
+.strip img { width: 100%; height: 100%; object-fit: cover; }
+.characters { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: clamp(1rem, 4vw, 4rem); margin-top: 3rem; list-style: none; }
+.characters li { display: grid; justify-items: center; gap: .6rem; width: clamp(9rem, 20vw, 15rem); }
+.characters img { width: 100%; aspect-ratio: 1; object-fit: contain; object-position: bottom; transition: transform .3s ease; }
+.characters li:hover img { transform: translateY(-8px) rotate(-3deg); }
+.characters span { padding: .35rem 1rem; border: 1px solid var(--line); border-radius: 50px; font-size: .85rem; color: var(--muted); }
+
+.wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.wide .card { aspect-ratio: 16 / 9; }
+.wide .card:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.wide .card:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.card { position: relative; display: block; overflow: hidden; padding: 0; border: 0; border-radius: 18px; background: #0f0e0d; color: #faf9f6; font: inherit; text-align: left; cursor: pointer; }
+.card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.card:hover img, .card:focus-visible img { transform: scale(1.06); }
+.card::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(12, 10, 9, .9)); }
+.play { position: absolute; z-index: 1; top: 50%; left: 50%; display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: rgba(18, 15, 13, .78); transform: translate(-50%, -50%); transition: background .2s, color .2s, transform .2s; }
+.card:hover .play, .card:focus-visible .play { background: var(--channel); color: #17120f; transform: translate(-50%, -50%) scale(1.12); }
+.caption { position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: .9rem; font-weight: 500; line-height: 1.35; }
+
+.reelBox { margin-top: 2rem; }
+.reel { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(11rem, 20vw, 15rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.reel::-webkit-scrollbar { display: none; }
+.reel .card { aspect-ratio: 9 / 16; scroll-snap-align: start; }
+.arrows { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.arrows button, .theatre button { display: grid; place-items: center; width: 2.8rem; height: 2.8rem; border: 1px solid var(--line); border-radius: 50%; background: #1d1a18; color: #faf9f6; cursor: pointer; }
+.arrows button:hover, .theatre button:hover { border-color: var(--channel); color: var(--channel); }
+
+.theatre { margin: auto; padding: 0; border: 0; background: transparent; color: #faf9f6; max-width: 96vw; max-height: 96dvh; }
+.theatre::backdrop { background: rgba(10, 8, 7, .93); }
+.stage { display: grid; gap: .9rem; width: min(92vw, 1100px, 125dvh); }
+.stage[data-vertical="true"] { width: min(92vw, 42dvh); }
+.stage header { display: flex; align-items: center; gap: 1rem; }
+.stage header strong { flex: 1; font-weight: 500; }
+.stage header span { font: .75rem "Geist Mono", monospace; color: #aaa29a; }
+.stage video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; background: #000; }
+.stage[data-vertical="true"] video { aspect-ratio: 9 / 16; }
+.stage footer { display: flex; justify-content: center; gap: 1rem; }
+
+@keyframes appear { from { opacity: 0; } }
+@media (max-width: 800px) {
+  .wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wide .card:first-child { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 16 / 9; }
+  .wide .caption { font-size: .85rem; }
+  .arrows { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .screen img { animation: none; } .card img, .characters img, .play { transition: none; } }
+@media (max-width: 600px) { .screen { aspect-ratio: auto; background: transparent; border-radius: 0; } .screen img { height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: var(--stage); } .screen figcaption { position: static; display: block; max-width: none; margin-top: .6rem; padding: 0; background: none; color: var(--muted); } .strip { scrollbar-width: none; } }
+/* A leftover card at the end fills its row. */
+@media (min-width: 801px) {
+  .wide .card:nth-child(3n+5):last-child { grid-column: span 2; aspect-ratio: auto; }
+  .wide .card:nth-child(3n+4):last-child { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+}
+@media (max-width: 800px) { .wide .card:nth-child(even):last-child { grid-column: 1 / -1; } }

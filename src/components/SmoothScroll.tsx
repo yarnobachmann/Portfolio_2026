@@ -1,10 +1,34 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import Lenis from 'lenis'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 export function SmoothScroll() {
+  const pathname = usePathname()
+  const lenisRef = useRef<Lenis | null>(null)
+  const previousPath = useRef(pathname)
+  const isHistoryNavigation = useRef(false)
+
+  useEffect(() => {
+    const onPopState = () => { isHistoryNavigation.current = true }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // A new page starts at the top. Back/forward and #anchor links keep their own position.
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    const fromHistory = isHistoryNavigation.current
+    isHistoryNavigation.current = false
+    if (fromHistory || window.location.hash) return
+    // Lenis keeps its own target, so it has to be reset along with the window.
+    lenisRef.current?.scrollTo(0, { immediate: true, force: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
+
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduceMotion) return
@@ -17,6 +41,7 @@ export function SmoothScroll() {
       anchors: true,
     })
 
+    lenisRef.current = lenis
     let raf = 0
     const frame = (time: number) => {
       lenis.raf(time)
@@ -30,6 +55,7 @@ export function SmoothScroll() {
       if (raf) cancelAnimationFrame(raf)
       lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
+      lenisRef.current = null
     }
   }, [])
 

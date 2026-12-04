@@ -1,13 +1,17 @@
+import { layoutField } from '../fields/blocks'
 import type { GlobalConfig } from 'payload'
 import { isAdmin, publicRead } from '../access'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
+  label: 'Contact details and socials',
+  admin: { group: 'Settings', },
   access: {
     read: publicRead,
     update: isAdmin,
   },
   fields: [
+    layoutField('Extra sections', 'Your own blocks on this page.'),
     {
       name: 'siteName',
       type: 'text',
@@ -18,7 +22,7 @@ export const SiteSettings: GlobalConfig = {
       name: 'siteTitle',
       type: 'text',
       required: true,
-      defaultValue: 'Yarno Bachmann — Photographer & Developer',
+      defaultValue: 'Yarno Bachmann | Photographer & Developer',
     },
     {
       name: 'siteDescription',
@@ -30,7 +34,6 @@ export const SiteSettings: GlobalConfig = {
       name: 'email',
       type: 'email',
       required: true,
-      defaultValue: 'yarno@example.com',
     },
     {
       name: 'location',

@@ -1,18 +1,20 @@
+import { layoutField } from '../fields/blocks'
 import type { GlobalConfig } from 'payload'
 import { isAdmin, publicRead } from '../access'
+import { mediaUpload } from '../fields/upload'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
+  label: 'Home page',
   access: {
     read: publicRead,
     update: isAdmin,
   },
   admin: {
-    livePreview: {
-      url: () => `${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/?preview=true`,
+    group: 'Pages', 
     },
-  },
   fields: [
+    layoutField('Extra sections', 'Your own blocks, shown above the closing "Get in touch" part.'),
     {
       label: 'Hero',
       type: 'collapsible',
@@ -22,8 +24,10 @@ export const Homepage: GlobalConfig = {
           label: 'Hero Background Image',
           type: 'upload',
           relationTo: 'media',
+          filterOptions: { mimeType: { contains: 'image' } },
           admin: { description: 'Background photo shown in the homepage hero section' },
         },
+        mediaUpload('heroCutout', 'image', 'Person cut-out'),
         {
           name: 'heroEyebrow',
           type: 'text',
@@ -43,7 +47,7 @@ export const Homepage: GlobalConfig = {
           admin: { description: 'Second hero title line.' },
         },
         {
-          name: 'heroSubtitle',
+          name: 'heroSubtitle', admin: { hidden: true },
           type: 'text',
           defaultValue: 'Photographer & Developer',
         },
@@ -116,13 +120,13 @@ export const Homepage: GlobalConfig = {
           defaultValue: 'Based in the Netherlands',
         },
         {
-          name: 'heroBottomLeft',
+          name: 'heroBottomLeft', admin: { hidden: true },
           label: 'Bottom Left Text',
           type: 'text',
           defaultValue: 'Photographer & Developer',
         },
         {
-          name: 'heroBottomRight',
+          name: 'heroBottomRight', admin: { hidden: true },
           label: 'Bottom Right Text',
           type: 'text',
           defaultValue: 'Scroll to explore',
@@ -201,6 +205,54 @@ export const Homepage: GlobalConfig = {
           name: 'aboutBody',
           type: 'textarea',
           defaultValue: "I'm a photographer and web developer based in the Netherlands. I create visual work and build digital products.",
+        },
+      ],
+    },
+    {
+      label: 'Live Status (Now Bento)',
+      type: 'collapsible',
+      fields: [
+        {
+          name: 'nowEnabled',
+          label: 'Show Live Status Section',
+          type: 'checkbox',
+          defaultValue: true,
+        },
+        {
+          name: 'nowAvailabilityLabel',
+          label: 'Availability Badge',
+          type: 'text',
+          defaultValue: 'Available',
+        },
+        {
+          name: 'nowLocationNote',
+          label: 'Availability Subtitle',
+          type: 'text',
+          defaultValue: 'Open for freelance & internships',
+        },
+        {
+          name: 'nowBuildingTitle',
+          label: 'Currently Building Headline',
+          type: 'text',
+          defaultValue: 'Full-stack Next.js apps & interactive editorial UI',
+        },
+        {
+          name: 'nowBuildingStack',
+          label: 'Active Stack Tags (comma-separated)',
+          type: 'text',
+          defaultValue: 'Next.js, TypeScript, GSAP, Payload CMS',
+        },
+        {
+          name: 'nowShootingTitle',
+          label: 'Currently Shooting Headline',
+          type: 'text',
+          defaultValue: 'Landscapes, macro, wildlife & moody portraits',
+        },
+        {
+          name: 'nowShootingNote',
+          label: 'Currently Shooting Subtitle',
+          type: 'text',
+          defaultValue: '111 curated RAW & graded frames across 6 series',
         },
       ],
     },

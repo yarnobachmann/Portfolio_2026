@@ -1,0 +1,2 @@
+.path-preview { margin-top: .5rem; }
+.path-preview img, .path-preview video { display: block; max-width: min(100%, 20rem); max-height: 12rem; border-radius: 8px; background: var(--theme-elevation-100); object-fit: contain; }

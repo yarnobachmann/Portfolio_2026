@@ -15,11 +15,13 @@ export type CMSSiteSettings = {
 
 const defaults: CMSSiteSettings = {
   siteName: 'Yarno Bachmann',
-  siteTitle: 'Yarno Bachmann — Photographer & Developer',
+  siteTitle: 'Yarno Bachmann | Photographer & Developer',
   siteDescription: 'Based in the Netherlands. Photographer and developer with a passion for clean design.',
-  email: 'yarno@example.com',
-  location: 'Netherlands, EU',
-  education: 'HBO University',
+  email: 'yarnobachmann@gmail.com',
+  location: 'Emmen, Netherlands',
+  education: 'NHL Stenden, Emmen',
+  instagram: 'https://www.instagram.com/zephikyu/',
+  linkedin: 'https://www.linkedin.com/in/yarnobachmann/',
   copyright: '© 2026 Yarno Bachmann',
 }
 
@@ -27,7 +29,9 @@ export async function getSiteSettings(): Promise<CMSSiteSettings> {
   try {
     const payload = await getPayload()
     const result = await payload.findGlobal({ slug: 'site-settings' })
-    return (result as unknown as CMSSiteSettings) ?? defaults
+    const saved = result as unknown as CMSSiteSettings
+    // Empty fields in the admin fall back to the defaults above.
+    return { ...defaults, ...Object.fromEntries(Object.entries(saved ?? {}).filter(([, value]) => value)) } as CMSSiteSettings
   } catch {
     return defaults
   }

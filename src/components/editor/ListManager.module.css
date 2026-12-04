@@ -1,0 +1,25 @@
+.page { width: min(100% - 2rem, 56rem); margin: 0 auto; padding-block: 2.5rem 5rem; color: #faf9f6; }
+.back { color: var(--muted); }
+.page header { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-block: 1rem 1.5rem; }
+.page h1 { margin-right: auto; font-size: 2rem; font-weight: 500; }
+.page ul { display: grid; gap: .6rem; list-style: none; }
+.item { border: 1px solid var(--line); border-radius: 14px; background: #1d1a18; overflow: hidden; }
+.item[data-open] { border-color: var(--accent); }
+.head { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 4rem; padding: .5rem 1rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.head img { width: 4.5rem; height: 3rem; object-fit: cover; border-radius: 6px; }
+.head span { margin-left: auto; color: var(--muted); font-size: .85rem; }
+.body { display: grid; gap: .9rem; padding: 1rem; border-top: 1px solid var(--line); }
+.body label { display: grid; gap: .3rem; }
+.body label > span, .actions span { color: var(--muted); font-size: .85rem; }
+.body .toggle { display: flex; align-items: center; gap: .5rem; }
+.body details { display: grid; gap: .6rem; }
+.body summary { cursor: pointer; }
+.page input:not([type="checkbox"]), .page textarea, .page select { width: 100%; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: #151312; color: #faf9f6; font: inherit; font-size: .95rem; }
+.page header input { width: 12rem; }
+.media { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #151312; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.actions button, .save { padding: .6rem 1.2rem; border: 1px solid var(--line); border-radius: 50px; background: none; color: #faf9f6; font: inherit; font-size: .9rem; cursor: pointer; }
+.actions .save, .page header .save { border-color: var(--accent); background: var(--accent); color: #17120f; font-weight: 600; }
+.rows { display: grid; gap: .5rem; }
+.rows > details { display: grid; gap: .6rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 10px; }
+.rows summary { cursor: pointer; }

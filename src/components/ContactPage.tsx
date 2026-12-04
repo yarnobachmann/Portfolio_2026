@@ -1,399 +1,153 @@
 'use client'
 
+import { useCopy } from './CopyProvider'
 import { useRef, useState } from 'react'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Mail, MapPin, GraduationCap, Github, Instagram, Linkedin, Send, Check } from 'lucide-react'
+import { ArrowUpRight, Camera, Check, Code2, Copy, Briefcase, Image as ImageIcon, MessageCircle, Send } from 'lucide-react'
 import type { CMSSiteSettings } from '@/lib/cms/site-settings'
+import { siteContentDefaults, type SiteContentData } from '@/lib/site-content-defaults'
+import { safeUrl } from '@/lib/safe-url'
+import styles from './ContactPage.module.css'
 
-gsap.registerPlugin(ScrollTrigger, useGSAP)
+type FormState = { name: string; email: string; inquiryType: string; subject: string; message: string }
 
-type FormState = { name: string; email: string; subject: string; message: string }
+const INQUIRY_TYPES = [
+  { value: 'Web Project', label: 'contactTopicWeb' as const, icon: Code2 },
+  { value: 'Photo Shoot', label: 'contactTopicPhoto' as const, icon: Camera },
+  { value: 'Internship / Job', label: 'contactTopicJob' as const, icon: Briefcase },
+  { value: 'Print / License', label: 'contactTopicPrint' as const, icon: ImageIcon },
+  { value: 'Other', label: 'contactTopicOther' as const, icon: MessageCircle },
+]
 
 const defaultSettings: CMSSiteSettings = {
   siteName: 'Yarno Bachmann',
   siteTitle: '',
   siteDescription: '',
-  email: 'yarno@example.com',
-  location: 'Netherlands, EU',
-  education: 'HBO University',
+  email: 'yarnobachmann@gmail.com',
+  location: 'Emmen, Netherlands',
+  education: 'NHL Stenden, Emmen',
   copyright: '© 2026 Yarno Bachmann',
 }
 
-export default function ContactPage({ settings = defaultSettings }: { settings?: CMSSiteSettings }) {
-  const [form, setForm] = useState<FormState>({ name: '', email: '', subject: '', message: '' })
-  const [focused, setFocused] = useState<string | null>(null)
+export default function ContactPage({ settings = defaultSettings, content = siteContentDefaults }: { settings?: CMSSiteSettings; content?: SiteContentData }) {
+  const copy = useCopy()
+  const [form, setForm] = useState<FormState>({ name: '', email: '', inquiryType: 'Web Project', subject: '', message: '' })
+  const [copied, setCopied] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const successRef = useRef<HTMLDivElement>(null)
-  const { px } = useBreakpoint()
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const honeypot = useRef<HTMLInputElement>(null)
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmitted(true)
+    setSubmitting(true)
+    setErrorMsg(null)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, website: honeypot.current?.value ?? '' }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.ok) {
+        setErrorMsg(data.error || copy.contactErrorGeneric)
+      } else {
+        setSubmitted(true)
+        setForm({ name: '', email: '', inquiryType: 'Web Project', subject: '', message: '' })
+      }
+    } catch {
+      setErrorMsg(copy.contactErrorNetwork)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  const inputStyle = (field: string): React.CSSProperties => ({
-    background: focused === field ? 'rgba(255,255,255,0.095)' : 'rgba(255,255,255,0.055)',
-    border: `1px solid ${focused === field ? 'rgba(255,95,126,0.56)' : 'rgba(226,226,226,0.14)'}`,
-    borderRadius: '8px', padding: '13px 16px',
-    fontFamily: 'DM Sans, sans-serif', fontSize: '15px', color: '#faf9f6',
-    outline: 'none', width: '100%',
-    transition: 'border-color 0.18s ease, background 0.18s ease',
-    boxShadow: focused === field ? '0 0 0 2.5px rgba(255,95,126,0.12), 0 0 28px rgba(79,209,197,0.08)' : 'none',
+  const email = settings.email || defaultSettings.email
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(email).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    }).catch(() => {})
+  }
+  const field = (key: keyof FormState) => ({
+    value: form[key],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm(prev => ({ ...prev, [key]: e.target.value })),
   })
-
-  useGSAP(() => {
-    const tl = gsap.timeline()
-
-    // Header
-    tl.from('.contact-eyebrow', { x: -22, opacity: 0, duration: 0.68, ease: 'power3.out' }, 0.1)
-    tl.from('.contact-heading', { y: 32, opacity: 0, duration: 0.82, ease: 'power4.out' }, 0.2)
-    tl.from('.contact-sub', { y: 20, opacity: 0, duration: 0.62, ease: 'power3.out' }, 0.36)
-
-    // Info column items slide from left
-    gsap.from('.info-item', {
-      x: -28,
-      opacity: 0,
-      stagger: 0.1,
-      duration: 0.65,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: '.contact-body', start: 'top 82%' },
-    })
-
-    gsap.from('.social-btn', {
-      y: 16,
-      opacity: 0,
-      stagger: 0.08,
-      duration: 0.55,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: '.contact-body', start: 'top 80%' },
-    })
-
-    gsap.from('.response-box', {
-      x: -20,
-      opacity: 0,
-      duration: 0.6,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: '.response-box', start: 'top 86%' },
-    })
-
-    // Form slides from right
-    gsap.from('.form-col', {
-      x: 32,
-      opacity: 0,
-      duration: 0.8,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: '.contact-body', start: 'top 82%' },
-    })
-
-    gsap.from('.form-field', {
-      y: 18,
-      opacity: 0,
-      stagger: 0.08,
-      duration: 0.6,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: '.form-col', start: 'top 82%' },
-    })
-
-  }, { scope: containerRef })
-
-  // Success animation
-  useGSAP(() => {
-    if (!submitted) return
-    gsap.from(successRef.current, {
-      scale: 0.9,
-      opacity: 0,
-      duration: 0.55,
-      ease: 'back.out(1.5)',
-    })
-  }, { scope: containerRef, dependencies: [submitted] })
-
-  const infoItems = [
-    { icon: Mail, title: 'Email', val: settings.email },
-    ...(settings.location ? [{ icon: MapPin, title: 'Location', val: settings.location }] : []),
-    ...(settings.education ? [{ icon: GraduationCap, title: 'Education', val: settings.education }] : []),
-  ]
-
-  const socials = [
-    ...(settings.github ? [{ icon: Github, label: 'GitHub', href: settings.github }] : [{ icon: Github, label: 'GitHub', href: '#' }]),
-    ...(settings.instagram ? [{ icon: Instagram, label: 'Instagram', href: settings.instagram }] : [{ icon: Instagram, label: 'Instagram', href: '#' }]),
-    ...(settings.linkedin ? [{ icon: Linkedin, label: 'LinkedIn', href: settings.linkedin }] : [{ icon: Linkedin, label: 'LinkedIn', href: '#' }]),
-  ]
+  const links = [
+    { label: 'GitHub', href: safeUrl(settings.github) },
+    { label: 'Instagram', href: safeUrl(settings.instagram) },
+    { label: 'LinkedIn', href: safeUrl(settings.linkedin) },
+  ].filter(link => link.href)
 
   return (
-    <div ref={containerRef} style={{ paddingTop: '68px', minHeight: '100vh' }}>
-
-      {/* Header */}
-      <div style={{ padding: `80px ${px} 60px`, borderBottom: '1px solid rgba(226,226,226,0.08)', background: 'linear-gradient(135deg, rgba(255,95,126,0.08), rgba(79,209,197,0.045), transparent 58%)' }}>
-        <div className="contact-eyebrow" style={{
-          fontSize: '11px', letterSpacing: '2.4px', textTransform: 'uppercase',
-          color: '#c96a78', fontFamily: 'DM Sans, sans-serif', marginBottom: '18px',
-          display: 'flex', alignItems: 'center', gap: '12px',
-        }}>
-          <span style={{ width: '32px', height: '1px', background: '#c96a78', display: 'inline-block' }} />
-          Let&apos;s talk
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <p className={styles.eyebrow}>{content.contactEyebrow}</p>
+        <h1>{content.contactTitle}</h1>
+        <p className={styles.intro}>{content.contactIntro}</p>
+        <div data-edit="site-settings__email" className={styles.mail}>
+          <a href={`mailto:${email}`}>{email}</a>
+          <button type="button" onClick={copyEmail} aria-label={copy.contactCopyAria}>
+            {copied ? <Check size={18} /> : <Copy size={18} />}<span aria-live="polite">{copied ? copy.contactCopiedLabel : copy.contactCopyLabel}</span>
+          </button>
         </div>
-        <h1 className="contact-heading" style={{
-          fontSize: 'clamp(40px, 5vw, 64px)', fontWeight: 400, color: '#faf9f6',
-          fontFamily: 'DM Sans, sans-serif', letterSpacing: '-2px', lineHeight: 1.0,
-          marginBottom: '20px',
-        }}>
-          Get in touch
-        </h1>
-        <p className="contact-sub" style={{
-          fontSize: '17px', color: '#aaa7a3', lineHeight: 1.65,
-          fontFamily: 'DM Sans, sans-serif', maxWidth: '440px',
-        }}>
-          Open to photography commissions, development work, and collaborations.
-        </p>
-      </div>
+      </header>
 
-      {/* Body */}
-      <div className="contact-body" style={{
-        padding: `64px ${px} 80px`,
-        display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: '72px',
-        maxWidth: '1400px', margin: '0 auto',
-      }}>
-
-        {/* Info column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '48px' }}>
-
-          {/* Contact info */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{
-              fontSize: '11px', letterSpacing: '2.4px', textTransform: 'uppercase',
-              color: '#c96a78', fontFamily: 'DM Sans, sans-serif',
-            }}>
-              Contact info
-            </div>
-            {infoItems.map(({ icon: Icon, title, val }, i) => (
-              <div key={i} className="info-item interactive-card" style={{
-                display: 'flex', alignItems: 'flex-start', gap: '14px',
-                padding: '18px 20px',
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(226,226,226,0.1)',
-                borderRadius: '10px',
-              }}>
-                <div style={{
-                  width: '36px', height: '36px', borderRadius: '8px',
-                  background: 'linear-gradient(135deg, rgba(255,95,126,0.22), rgba(79,209,197,0.1))',
-                  border: '1px solid rgba(255,255,255,0.16)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  <Icon size={16} style={{ color: '#ffb35c' }} strokeWidth={1.5} />
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                  <span style={{ fontSize: '13px', color: '#aaa7a3', letterSpacing: '0.5px', fontFamily: 'DM Sans, sans-serif' }}>
-                    {title}
-                  </span>
-                  <span style={{ fontSize: '15px', color: '#faf9f6', fontFamily: 'DM Sans, sans-serif' }}>
-                    {val}
-                  </span>
-                </div>
-              </div>
+      <div className={styles.body}>
+        <aside data-edit="site-settings__github,site-settings__instagram,site-settings__linkedin,site-settings__location,site-settings__education">
+          {links.length > 0 && <ul className={styles.links}>
+            {links.map(link => (
+              <li key={link.label}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<ArrowUpRight /></a></li>
             ))}
-          </div>
+          </ul>}
+          <dl className={styles.facts}>
+            {settings.location && <div><dt>{copy.contactBasedLabel}</dt><dd>{settings.location}</dd></div>}
+            {settings.education && <div><dt>{copy.contactStudyingLabel}</dt><dd>{settings.education}</dd></div>}
+            <div><dt>{copy.contactReplyLabel}</dt><dd>{content.contactResponseNote}</dd></div>
+          </dl>
+        </aside>
 
-          {/* Socials */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{
-              fontSize: '11px', letterSpacing: '2.4px', textTransform: 'uppercase',
-              color: '#c96a78', fontFamily: 'DM Sans, sans-serif',
-            }}>
-              Socials
-            </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              {socials.map(({ icon: Icon, label, href }, i) => (
-                <a
-                  key={i}
-                  href={href}
-                  className="social-btn"
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '8px',
-                    background: 'rgba(255,255,255,0.065)',
-                    border: '1px solid rgba(226,226,226,0.12)',
-                    borderRadius: '8px', padding: '10px 16px',
-                    fontFamily: 'DM Sans, sans-serif', fontSize: '13px', color: '#aaa7a3',
-                    cursor: 'pointer', textDecoration: 'none',
-                    transition: 'background 0.18s ease, color 0.18s ease, border-color 0.18s ease',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.105)'
-                    e.currentTarget.style.color = '#faf9f6'
-                    e.currentTarget.style.borderColor = 'rgba(226,226,226,0.24)'
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.065)'
-                    e.currentTarget.style.color = '#aaa7a3'
-                    e.currentTarget.style.borderColor = 'rgba(226,226,226,0.12)'
-                  }}
-                >
-                  <Icon size={14} strokeWidth={1.5} />
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Response time */}
-          <div className="response-box" style={{
-            padding: '24px',
-            borderRadius: '12px',
-            background: 'linear-gradient(135deg, rgba(255,95,126,0.1), rgba(79,209,197,0.055))',
-            border: '1px solid rgba(255,255,255,0.14)',
-          }}>
-            <div style={{
-              fontSize: '11px', letterSpacing: '2.4px', textTransform: 'uppercase',
-              color: '#c96a78', fontFamily: 'DM Sans, sans-serif', marginBottom: '10px',
-            }}>
-              Response time
-            </div>
-            <div style={{ fontSize: '14px', color: '#afaeac', lineHeight: 1.65, fontFamily: 'DM Sans, sans-serif' }}>
-              I aim to reply within <span style={{ color: '#c96a78' }}>24–48 hours</span>. For urgent matters, reach out directly via email.
-            </div>
-          </div>
-        </div>
-
-        {/* Form column */}
-        <div className="form-col">
+        <div className={styles.card} data-edit="site-content__contactNameLabel,site-content__contactNamePlaceholder,site-content__contactEmailLabel,site-content__contactEmailPlaceholder,site-content__contactSubjectLabel,site-content__contactSubjectPlaceholder,site-content__contactMessageLabel,site-content__contactMessagePlaceholder,site-content__contactTopicWeb,site-content__contactTopicPhoto,site-content__contactTopicJob,site-content__contactTopicPrint,site-content__contactTopicOther,site-content__contactSendingLabel,site-content__contactSentTitle,site-content__contactSentBody,site-content__contactAgainLabel">
           {submitted ? (
-            <div ref={successRef} style={{
-              display: 'flex', flexDirection: 'column', alignItems: 'center',
-              justifyContent: 'center', gap: '20px', padding: '80px 40px',
-              textAlign: 'center',
-            }}>
-              <div style={{
-                width: '64px', height: '64px', borderRadius: '50%',
-                background: 'linear-gradient(135deg, rgba(255,95,126,0.22), rgba(79,209,197,0.12))',
-                border: '1px solid rgba(255,255,255,0.18)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Check size={28} style={{ color: '#ffb35c' }} strokeWidth={1.5} />
-              </div>
-              <div style={{ fontSize: '28px', fontWeight: 400, color: '#faf9f6', fontFamily: 'DM Sans, sans-serif', letterSpacing: '-0.5px' }}>
-                Message sent!
-              </div>
-              <p style={{ fontSize: '16px', color: '#aaa7a3', lineHeight: 1.65, fontFamily: 'DM Sans, sans-serif', maxWidth: '360px' }}>
-                Thanks for reaching out. I&apos;ll get back to you as soon as possible.
-              </p>
-              <button
-                onClick={() => setSubmitted(false)}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  background: 'linear-gradient(135deg, rgba(255,255,255,0.13), rgba(79,209,197,0.12))', color: '#afaeac', border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: '50px', padding: '14px 32px',
-                  fontFamily: 'DM Sans, sans-serif', fontSize: '15px', fontWeight: 500,
-                  cursor: 'pointer', transition: 'background 0.18s ease, color 0.18s ease',
-                }}
-                className="pop-button"
-                onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.color = '#faf9f6' }}
-                onMouseLeave={e => { e.currentTarget.style.filter = ''; e.currentTarget.style.color = '#afaeac' }}
-              >
-                Send another message
-              </button>
+            <div className={styles.done} role="status">
+              <span><Check size={36} /></span>
+              <h2>{copy.contactSentTitle}</h2>
+              <p>{copy.contactSentBody}</p>
+              <button type="button" onClick={() => setSubmitted(false)}>{copy.contactAgainLabel}</button>
             </div>
           ) : (
-            <form style={{ display: 'flex', flexDirection: 'column', gap: '20px' }} onSubmit={handleSubmit}>
-              {/* Name + Email row */}
-              <div className="form-field" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                <div>
-                  <label style={{
-                    fontSize: '11px', color: '#aaa7a3', letterSpacing: '1.4px',
-                    textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif',
-                    marginBottom: '8px', display: 'block',
-                  }}>Full name</label>
-                  <input
-                    style={inputStyle('name')}
-                    placeholder="Yarno Bachmann"
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                    onFocus={() => setFocused('name')}
-                    onBlur={() => setFocused(null)}
-                    required
-                  />
+            <form onSubmit={handleSubmit}>
+              <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className={styles.honeypot} />
+              <fieldset>
+                <legend><b>1</b>{copy.contactStep1}</legend>
+                <div className={styles.types}>
+                  {INQUIRY_TYPES.map(({ value, label, icon: Icon }) => (
+                    <button key={value} type="button" aria-pressed={form.inquiryType === value} onClick={() => setForm(prev => ({ ...prev, inquiryType: value }))}>
+                      <Icon size={22} strokeWidth={1.6} />{copy[label]}
+                    </button>
+                  ))}
                 </div>
-                <div>
-                  <label style={{
-                    fontSize: '11px', color: '#aaa7a3', letterSpacing: '1.4px',
-                    textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif',
-                    marginBottom: '8px', display: 'block',
-                  }}>Email address</label>
-                  <input
-                    type="email"
-                    style={inputStyle('email')}
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={e => setForm({ ...form, email: e.target.value })}
-                    onFocus={() => setFocused('email')}
-                    onBlur={() => setFocused(null)}
-                    required
-                  />
+              </fieldset>
+              <fieldset>
+                <legend><b>2</b>{copy.contactStep2}</legend>
+                <div className={styles.pair}>
+                  <label>{copy.contactNameLabel}<input {...field('name')} placeholder={copy.contactNamePlaceholder} autoComplete="name" maxLength={120} required /></label>
+                  <label>{copy.contactEmailLabel}<input {...field('email')} type="email" placeholder={copy.contactEmailPlaceholder} autoComplete="email" maxLength={200} required /></label>
                 </div>
-              </div>
-
-              {/* Subject */}
-              <div className="form-field">
-                <label style={{
-                  fontSize: '11px', color: '#aaa7a3', letterSpacing: '1.4px',
-                  textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif',
-                  marginBottom: '8px', display: 'block',
-                }}>Subject</label>
-                <input
-                  style={inputStyle('subject')}
-                  placeholder="Photography commission / Development project / Other"
-                  value={form.subject}
-                  onChange={e => setForm({ ...form, subject: e.target.value })}
-                  onFocus={() => setFocused('subject')}
-                  onBlur={() => setFocused(null)}
-                />
-              </div>
-
-              {/* Message */}
-              <div className="form-field">
-                <label style={{
-                  fontSize: '11px', color: '#aaa7a3', letterSpacing: '1.4px',
-                  textTransform: 'uppercase', fontFamily: 'DM Sans, sans-serif',
-                  marginBottom: '8px', display: 'block',
-                }}>Message</label>
-                <textarea
-                  style={{ ...inputStyle('message'), minHeight: '180px', resize: 'vertical' }}
-                  placeholder="Tell me about your project, timeline and budget..."
-                  value={form.message}
-                  onChange={e => setForm({ ...form, message: e.target.value })}
-                  onFocus={() => setFocused('message')}
-                  onBlur={() => setFocused(null)}
-                  required
-                />
-              </div>
-
-              {/* Submit */}
-              <div className="form-field">
-                <button
-                  type="submit"
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '10px',
-                    background: 'linear-gradient(135deg, #ff5f7e, #7c2941)', color: '#faf9f6', border: 'none',
-                    borderRadius: '50px', padding: '14px 32px',
-                    fontFamily: 'DM Sans, sans-serif', fontSize: '15px', fontWeight: 500,
-                    cursor: 'pointer', transition: 'filter 0.18s ease, transform 0.18s ease',
-                    boxShadow: 'rgba(255,95,126,0.3) 0px 10px 30px',
-                  }}
-                  className="pop-button"
-                  onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
-                  onMouseLeave={e => { e.currentTarget.style.filter = ''; e.currentTarget.style.transform = '' }}
-                >
-                  <Send size={15} strokeWidth={1.5} />
-                  Send message
-                </button>
-              </div>
+              </fieldset>
+              <fieldset>
+                <legend><b>3</b>{copy.contactStep3}</legend>
+                <label>{copy.contactSubjectLabel}<input {...field('subject')} placeholder={copy.contactSubjectPlaceholder} maxLength={200} /></label>
+                <label>{copy.contactMessageLabel}<textarea {...field('message')} placeholder={copy.contactMessagePlaceholder} maxLength={5000} rows={6} required /></label>
+                <small>{form.message.length} / 5000</small>
+              </fieldset>
+              {errorMsg && <p className={styles.error} role="alert">{errorMsg}</p>}
+              <button type="submit" className={styles.send} disabled={submitting}>
+                {submitting ? copy.contactSendingLabel : copy.contactSendLabel}<Send size={18} />
+              </button>
             </form>
           )}
         </div>
       </div>
-    </div>
+    </main>
   )
 }

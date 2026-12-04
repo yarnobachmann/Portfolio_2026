@@ -1,12 +1,16 @@
+import { layoutField } from '../fields/blocks'
 import type { GlobalConfig } from 'payload'
 import { isAdmin, publicRead } from '../access'
 
 export const GallerySettings: GlobalConfig = {
   slug: 'gallery-settings',
-  label: 'Gallery Page',
+  label: 'Gallery page',
   access: { read: publicRead, update: isAdmin },
-  admin: { group: 'Pages' },
+  admin: {
+    group: 'Pages', 
+    },
   fields: [
+    layoutField('Extra sections', 'Your own blocks on this page.'),
     {
       label: 'Hero',
       type: 'collapsible',
@@ -16,6 +20,7 @@ export const GallerySettings: GlobalConfig = {
           label: 'Hero Background Image',
           type: 'upload',
           relationTo: 'media',
+          filterOptions: { mimeType: { contains: 'image' } },
           admin: { description: 'Background image shown at the top of the Gallery page' },
         },
         {

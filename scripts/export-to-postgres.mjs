@@ -12,7 +12,7 @@ import Database from 'better-sqlite3'
 import { writeFileSync, existsSync } from 'fs'
 
 if (!existsSync('./payload.db')) {
-  console.error('payload.db not found — run the app locally first.')
+  console.error('payload.db not found. Run the app locally first.')
   process.exit(1)
 }
 
