@@ -3,7 +3,7 @@ import '../globals.css'
 import { CopyProvider } from '@/components/CopyProvider'
 import { getSiteContent } from '@/lib/cms/site-content'
 
-export const metadata: Metadata = { title: 'Page editor', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Page editor', robots: { index: false, follow: false }, icons: { icon: '/assets/logo-wolf.png' } }
 
 /** A bare layout: the site's scrolling and keyboard extras would get in the way of typing. */
 export default async function EditorLayout({ children }: { children: React.ReactNode }) {

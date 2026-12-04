@@ -38,7 +38,7 @@ export default buildConfig({
   graphQL: { disable: true },
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' | My website' },
+    meta: { titleSuffix: ' | My website', icons: [{ rel: 'icon', type: 'image/png', url: '/assets/logo-wolf.png' }] },
     components: { views: { dashboard: { Component: '/src/payload/admin-ui/ToStudio#ToStudio' } } },
     importMap: {
       baseDir: path.resolve(dirname),

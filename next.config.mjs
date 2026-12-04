@@ -18,6 +18,10 @@ const nextConfig = {
     remotePatterns: [],
     qualities: [75, 90],
   },
+  // The admin only accepts changes from the address without www, so send visitors there.
+  async redirects() {
+    return [{ source: '/:path*', has: [{ type: 'host', value: 'www.yarnobachmann.nl' }], destination: 'https://yarnobachmann.nl/:path*', permanent: false }]
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
   },
