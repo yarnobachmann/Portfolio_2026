@@ -5,21 +5,22 @@
 .word { position: absolute; inset-inline: 0; top: 13cqh; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 400; font-size: min(34cqw, 62cqh); line-height: .9; letter-spacing: -.015em; white-space: nowrap; color: #f6ede1; text-shadow: 0 6px 40px rgba(18, 15, 13, .25); }
 .word span { display: block; }
 .shade { position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(18, 15, 13, .76) 80%, var(--bg)); }
-.top { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; padding: 6.2rem clamp(1.25rem, 4vw, 4rem) 0; font: .72rem/1.5 "Geist Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: #faf9f6; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
-.top b { color: var(--accent-warm); margin-right: .6rem; }
+.top { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 6rem clamp(1.25rem, 4vw, 4rem) 0; font-size: .875rem; line-height: 1.5; color: #faf9f6; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+.top b { font-weight: 500; margin-right: 0.5rem; }
 .content { position: relative; z-index: 4; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; padding: 2rem clamp(1.25rem, 4vw, 4rem) 2.5rem; }
 .line { font-size: clamp(1.6rem, 3vw, 2.8rem); font-weight: 500; line-height: 1.15; color: #faf9f6; }
-.line small { display: block; margin-bottom: .6rem; font: .8rem/1 "Geist Mono", monospace; letter-spacing: .6em; text-transform: uppercase; color: var(--accent-warm); }
+.line small { display: block; margin-bottom: 0.5rem; font-size: 1rem; font-weight: 400; color: #ded7cf; }
 .line span:not(.srOnly)::first-letter { text-transform: uppercase; }
 .line em { font-family: var(--font-display); font-weight: 400; color: var(--accent); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.body { max-width: 36rem; margin-top: .7rem; line-height: 1.7; color: #ded7cf; }
-.actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.4rem; }
-.primary, .secondary { display: inline-flex; align-items: center; gap: .55rem; padding: .9rem 1.7rem; border-radius: 50px; font: 600 .95rem "DM Sans", sans-serif; cursor: pointer; transition: transform .18s ease, background-color .18s ease; }
+.body { max-width: 36rem; margin-top: 0.75rem; line-height: 1.7; color: #ded7cf; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.primary, .secondary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0 1.5rem; border-radius: 10px; font: 500 .95rem "DM Sans", sans-serif; cursor: pointer; transition: background-color .18s ease, transform .1s ease; }
 .primary { background: var(--accent); border: 1px solid var(--accent); color: #17120f; }
 .secondary { background: rgba(17, 14, 12, .5); border: 1px solid rgba(255, 255, 255, .35); color: #faf9f6; }
 .secondary:hover { background: rgba(255, 255, 255, .16); }
-.primary:hover, .secondary:hover { transform: translateY(-2px); }
+.primary:hover { background: #ff7a94; }
+.primary:active, .secondary:active { transform: scale(.98); }
 @media (max-width: 800px) {
   .media { bottom: auto; height: 58svh; }
   .frame { left: clamp(100cqw - var(--w), 50cqw - var(--w) * .76, 0px); }

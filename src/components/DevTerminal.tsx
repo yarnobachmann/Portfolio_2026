@@ -91,6 +91,7 @@ export function DevTerminal({ email = 'yarnobachmann@gmail.com' }: { email?: str
         type="button"
         onClick={() => setOpen(prev => !prev)}
         aria-label="Toggle developer terminal"
+        className="floating-tool"
         title="Developer Terminal (~)"
         style={{
           position: 'fixed',
@@ -141,7 +142,7 @@ export function DevTerminal({ email = 'yarnobachmann@gmail.com' }: { email?: str
             WebkitBackdropFilter: 'blur(18px)',
             border: '1px solid rgba(255,255,255,0.16)',
             borderRadius: '14px',
-            boxShadow: '0 24px 70px rgba(0,0,0,0.68), 0 0 36px rgba(79,209,197,0.1)',
+            boxShadow: '0 24px 70px rgba(0,0,0,0.68)',
             overflow: 'hidden',
             fontFamily: 'Geist Mono, monospace',
           }}

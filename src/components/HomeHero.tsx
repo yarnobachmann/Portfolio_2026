@@ -7,8 +7,6 @@ import { ArrowRight, Image as ImageIcon } from 'lucide-react'
 import styles from './HomeHero.module.css'
 import type { CMSHomepage } from '@/lib/cms/homepage'
 import { safeUrl } from '@/lib/safe-url'
-import HeroCanvas from './HeroCanvas'
-import HeroParticles from './HeroParticles'
 
 export default function HomeHero({ homepage, name }: { homepage: CMSHomepage; name: string }) {
   const router = useRouter()
@@ -42,7 +40,7 @@ export default function HomeHero({ homepage, name }: { homepage: CMSHomepage; na
 
   return (
     <div ref={containerRef}>
-      <section data-edit="homepage__heroImage,homepage__heroCutout,homepage__heroShowParticles,homepage__heroPrimaryHref,homepage__heroSecondaryHref,homepage__heroSidePanelEnabled,homepage__heroSidePanelEyebrow,homepage__heroSidePanelText" className={styles.hero}>
+      <section data-edit="homepage__heroImage,homepage__heroCutout,homepage__heroPrimaryHref,homepage__heroSecondaryHref,homepage__heroSidePanelEnabled,homepage__heroSidePanelEyebrow,homepage__heroSidePanelText" className={styles.hero}>
         <div className={styles.media}>
           <div className={styles.frame}>
             <Image src={heroBg} alt="" fill priority quality={90} sizes="(max-width: 800px) 300vw, 160vw" unoptimized={/^https?:/.test(heroBg)} style={{ objectFit: 'cover' }} />
@@ -55,8 +53,6 @@ export default function HomeHero({ homepage, name }: { homepage: CMSHomepage; na
           )}
           <div className={styles.shade} />
         </div>
-        <HeroCanvas />
-        {homepage.heroShowParticles !== false && <HeroParticles />}
 
         <div className={styles.top}>
           <p>{homepage.heroEyebrow}</p>

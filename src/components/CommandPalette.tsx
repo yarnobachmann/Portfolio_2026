@@ -215,6 +215,7 @@ export function CommandPalette({ email = 'yarnobachmann@gmail.com' }: { email?: 
         type="button"
         onClick={() => setOpen(true)}
         aria-label={copy.paletteOpenLabel}
+        className="floating-tool"
         style={{
           position: 'fixed',
           bottom: '22px',
@@ -278,7 +279,7 @@ export function CommandPalette({ email = 'yarnobachmann@gmail.com' }: { email?: 
               background: 'rgba(22, 19, 17, 0.96)',
               border: '1px solid rgba(255, 255, 255, 0.16)',
               borderRadius: '16px',
-              boxShadow: '0 28px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 95, 126, 0.1)',
+              boxShadow: '0 28px 80px rgba(0, 0, 0, 0.65)',
               overflow: 'hidden',
               fontFamily: 'DM Sans, sans-serif',
             }}

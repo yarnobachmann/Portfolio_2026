@@ -106,16 +106,8 @@ a {
 .accent-chip {
   background: rgba(18,15,13,0.7);
   border: 1px solid rgba(255,255,255,0.16);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 34px rgba(0,0,0,0.18);
 }
 
-.tilt-lift {
-  transform-style: preserve-3d;
-}
-
-.tilt-lift:hover {
-  box-shadow: 0 18px 44px rgba(0,0,0,0.32), 0 0 0 1px rgba(255,255,255,0.08);
-}
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,47 +136,6 @@ a {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Hero particle float: muted text */
-@keyframes hpFloat {
-  0%, 100% { transform: translateY(0px); opacity: 0.16; }
-  50%       { transform: translateY(-7px); opacity: 0.44; }
-}
-/* Hero particle float: accent (pink-red) text, slightly brighter */
-@keyframes hpFloatAccent {
-  0%, 100% { transform: translateY(0px); opacity: 0.25; }
-  50%       { transform: translateY(-6px); opacity: 0.7; }
-}
-
-/* ── Hero ink-blob background ────────────────────────────────────────────── */
-
-/* Slow positional drift: each blob gets a different one */
-@keyframes blobDrift1 {
-  0%, 100% { transform: translate(0%,   0%); }
-  33%       { transform: translate(5%,  -8%); }
-  66%       { transform: translate(-4%,  5%); }
-}
-@keyframes blobDrift2 {
-  0%, 100% { transform: translate(0%,   0%); }
-  40%       { transform: translate(-7%,  7%); }
-  70%       { transform: translate(5%,  -4%); }
-}
-@keyframes blobDrift3 {
-  0%, 100% { transform: translate(0%,  0%); }
-  50%       { transform: translate(4%,  8%); }
-}
-
-/* Organic shape morphing: ink-blob silhouette changes */
-@keyframes blobMorph1 {
-  0%, 100% { border-radius: 62% 38% 44% 56% / 58% 44% 56% 42%; }
-  33%       { border-radius: 42% 58% 60% 40% / 48% 52% 48% 52%; }
-  66%       { border-radius: 55% 45% 38% 62% / 62% 38% 64% 36%; }
-}
-@keyframes blobMorph2 {
-  0%, 100% { border-radius: 52% 48% 58% 42% / 54% 46% 54% 46%; }
-  40%       { border-radius: 64% 36% 46% 54% / 42% 58% 42% 58%; }
-  80%       { border-radius: 40% 60% 52% 48% / 60% 40% 60% 40%; }
-}
-
 /* Responsive grids */
 .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; }
@@ -193,13 +144,8 @@ a {
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-@keyframes hpFloat {
-  0%, 100% { transform: translateY(0px); opacity: 0.16; }
-  50%       { transform: translateY(-7px); opacity: 0.44; }
-}
-@keyframes hpFloatAccent {
-  0%, 100% { transform: translateY(0px); opacity: 0.25; }
-  50%       { transform: translateY(-6px); opacity: 0.7; }
-}
 @keyframes heroRise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 .hero-rise { animation: heroRise .9s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Keyboard tools: on phones they only cover the content. */
+@media (max-width: 639px) { .floating-tool { display: none !important; } }

@@ -10,7 +10,6 @@ import type { CMSPhoto } from '@/lib/cms/gallery'
 import type { CMSExperience } from '@/lib/cms/experience'
 import type { CMSCertification } from '@/lib/cms/certifications'
 import type { CMSSiteContent } from '@/lib/cms/site-content'
-import { useBreakpoint } from '@/hooks/useBreakpoint'
 import About from './About'
 import HomeHero from './HomeHero'
 import { FeaturedRows } from './ProjectRows'
@@ -42,7 +41,6 @@ export default function HomePage({
   experience?: CMSExperience[]
   certifications?: CMSCertification[]
 }) {
-  const { isMobile, px } = useBreakpoint()
   return (
     <main>
       <HomeHero homepage={homepage} name={content.heroName} />
@@ -111,9 +109,9 @@ export default function HomePage({
       <div data-edit="link:/edit/page/streaming"><StreamingSection data={streaming} /></div>
 
       <div style={{ paddingTop: '5rem' }} data-edit="homepage__nowEnabled,homepage__nowAvailabilityLabel,homepage__nowLocationNote,homepage__nowBuildingTitle,homepage__nowBuildingStack,homepage__nowShootingTitle,homepage__nowShootingNote">
-        <NowBento homepage={homepage} px={px} isMobile={isMobile} />
+        <NowBento homepage={homepage} />
       </div>
-      <div data-edit="link:/edit/list/experience"><ExperienceTimeline items={experience} px={px} isMobile={isMobile} eyebrow={content.journeyEyebrow} title={content.journeyTitle} /></div>
+      <div data-edit="link:/edit/list/experience"><ExperienceTimeline items={experience} eyebrow={content.journeyEyebrow} title={content.journeyTitle} /></div>
       <div data-edit="link:/edit/list/certifications"><CertificationsSection items={certifications} eyebrow={content.certificationsEyebrow} title={content.certificationsTitle} /></div>
 
       {slot ?? (Boolean(homepage.layout?.length) && (

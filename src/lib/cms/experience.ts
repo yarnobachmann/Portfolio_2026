@@ -33,9 +33,9 @@ export const FALLBACK_EXPERIENCE: CMSExperience[] = [
     id: 'exp-studio',
     role: 'Developer & Photographer (Founder)',
     company: 'Yarno Bachmann (formerly MerPho), Emmen',
-    period: '2018 - Present',
+    period: '2018 - Jun 2026',
     type: 'freelance',
-    description: 'Running an independent studio combining full-stack web development, UI design and landscape, portrait, macro and wildlife photography.',
+    description: 'Ran an independent studio combining full-stack web development, UI design and landscape, portrait, macro and wildlife photography.',
     order: 2,
   },
   {

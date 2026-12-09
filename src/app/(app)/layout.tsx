@@ -8,8 +8,7 @@ import { Footer } from '@/components/Footer'
 import { SmoothScroll } from '@/components/SmoothScroll'
 import { CommandPalette } from '@/components/CommandPalette'
 import { DevTerminal } from '@/components/DevTerminal'
-import { ScrollProgressAndCursor } from '@/components/ScrollProgressAndCursor'
-import { RouteCurtain } from '@/components/RouteCurtain'
+import { ScrollRefresh } from '@/components/ScrollRefresh'
 import { getSiteSettings } from '@/lib/cms/site-settings'
 import { getNavigation } from '@/lib/cms/navigation'
 import { getStreaming } from '@/lib/cms/streaming'
@@ -79,9 +78,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </head>
       <body id="top">
         <CopyProvider value={content}>
-        <RouteCurtain />
+        <ScrollRefresh />
         <AdminBar signedIn={signedIn} />
-        <ScrollProgressAndCursor />
         <SmoothScroll />
         <Nav items={navItems} logo={content.logoUrl} />
         <CommandPalette email={settings.email} />

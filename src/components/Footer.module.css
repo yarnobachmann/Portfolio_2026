@@ -2,18 +2,18 @@
 .wrap { width: min(100% - 2.5rem, 1240px); margin-inline: auto; }
 .cta { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-block: clamp(3.5rem, 8vw, 6.5rem); border-bottom: 1px solid var(--line); font-size: clamp(2.4rem, 7vw, 6rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.02; }
 .cta em { display: block; font-family: var(--font-display); font-weight: 400; color: var(--accent); }
-.cta i { display: grid; flex: none; place-items: center; width: clamp(4rem, 11vw, 9rem); aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: #17120f; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.cta i { display: grid; flex: none; place-items: center; width: clamp(4rem, 11vw, 9rem); aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: #17120f; }
 .cta svg { width: 45%; height: 45%; }
-.cta:hover i { transform: rotate(45deg) scale(1.08); }
+.cta:hover i { background: #ff7a94; }
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 2rem; padding-block: 3.5rem 1rem; }
-.columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; }
+.columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
 .columns p { max-width: 20rem; line-height: 1.7; color: var(--muted); }
 .columns b { display: block; font-size: 2.6rem; font-weight: 500; letter-spacing: -.04em; line-height: 1.2; color: #faf9f6; }
-.columns h2 { margin-bottom: .4rem; font: italic 400 1.2rem var(--font-display); color: var(--accent-warm); }
+.columns h2 { margin-bottom: 0.5rem; font: italic 400 1.2rem var(--font-display); color: var(--muted); }
 .columns a { color: #ded7cf; font-size: .94rem; }
 .columns a:hover { color: var(--accent); }
 .giant { font: italic 400 min(37vw, 30rem)/.86 var(--font-display); text-align: center; color: transparent; -webkit-text-stroke: 1px rgba(246, 237, 225, .3); transition: color .5s ease; user-select: none; }
 .giant:hover { color: var(--accent-deep); }
 .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
-.bottom a { display: inline-flex; align-items: center; gap: .4rem; }
+.bottom a { display: inline-flex; align-items: center; gap: 0.5rem; }
 @media (max-width: 900px) { .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } .columns > *:first-child { grid-column: 1 / -1; } }

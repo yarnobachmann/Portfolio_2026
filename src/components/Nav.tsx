@@ -4,12 +4,9 @@ import { useCopy } from './CopyProvider'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
 import { Mail, Menu, X } from 'lucide-react'
 import type { CMSNavItem } from '@/lib/cms/navigation'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
-
-gsap.registerPlugin(useGSAP)
 
 const defaultItems: CMSNavItem[] = [
   { href: '/', label: 'Home' },
@@ -56,16 +53,6 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
     }
   }, [menuOpen])
 
-  useGSAP(() => {
-    gsap.from(navRef.current, {
-      y: -90,
-      opacity: 0,
-      duration: 1.0,
-      ease: 'power3.out',
-      delay: 0.05,
-    })
-  }, { scope: navRef })
-
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href)
 
@@ -76,13 +63,12 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '0 48px', height: '68px',
-          background: scrolled ? 'rgba(21,19,18,0.88)' : 'transparent',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          padding: isMobile ? '0 20px' : '0 48px', height: '68px',
+          background: scrolled ? 'rgba(21,19,18,0.88)' : 'linear-gradient(rgba(21,19,18,0.82), rgba(21,19,18,0.55) 60%, transparent)',
+          backdropFilter: scrolled ? 'blur(20px)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
           borderBottom: scrolled ? '1px solid rgba(255,255,255,0.12)' : '1px solid transparent',
-          boxShadow: scrolled ? '0 12px 38px rgba(0,0,0,0.28)' : 'none',
-          transition: 'background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease',
+          transition: 'background 0.35s ease, border-color 0.35s ease',
         }}
       >
         {/* Brand */}
@@ -109,7 +95,7 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
 
         {/* Desktop links */}
         {!isMobile && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '4px', borderRadius: '999px', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.05)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
             {pages.map(p => (
               <button
                 key={p.href}
@@ -117,16 +103,16 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
                 style={{
                   fontSize: '15px', fontWeight: 400,
                   background: isActive(p.href) ? 'rgba(255,255,255,0.12)' : 'transparent', border: 'none',
-                  borderRadius: '999px', padding: '7px 18px',
-                  color: isActive(p.href) ? '#faf9f6' : '#aaa7a3',
+                  borderRadius: '8px', padding: '8px 16px',
+                  color: isActive(p.href) ? '#faf9f6' : '#d6d2cc',
                   cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
                   transition: 'color 0.15s ease',
                 }}
                 onMouseEnter={e => {
-                  if (!isActive(p.href)) e.currentTarget.style.color = '#afaeac'
+                  if (!isActive(p.href)) e.currentTarget.style.color = '#faf9f6'
                 }}
                 onMouseLeave={e => {
-                  if (!isActive(p.href)) e.currentTarget.style.color = '#aaa7a3'
+                  if (!isActive(p.href)) e.currentTarget.style.color = '#d6d2cc'
                 }}
               >
                 {p.label}
@@ -141,15 +127,14 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
             onClick={() => router.push('/contact')}
             style={{
               fontFamily: 'DM Sans, sans-serif', fontSize: '14px', fontWeight: 500,
-              borderRadius: '50px', padding: '9px 22px', cursor: 'pointer',
+              borderRadius: '10px', padding: '9px 22px', cursor: 'pointer',
               background: 'var(--text)', color: 'var(--bg)', border: 'none',
               display: 'inline-flex', alignItems: 'center', gap: '7px',
-              transition: 'filter 0.18s ease, transform 0.18s ease',
-              boxShadow: 'rgba(255,95,126,0.24) 0 10px 28px',
+              transition: 'filter 0.18s ease',
             }}
             className="pop-button"
-            onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-            onMouseLeave={e => { e.currentTarget.style.filter = ''; e.currentTarget.style.transform = '' }}
+            onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)' }}
+            onMouseLeave={e => { e.currentTarget.style.filter = '' }}
           >
             <Mail size={14} />
             {copy.navButtonLabel}
@@ -179,8 +164,8 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
           display: 'none',
           position: 'fixed', inset: 0, zIndex: 150,
           background: '#1c1815',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          backdropFilter: scrolled ? 'blur(20px)' : 'none',
+          WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
@@ -209,7 +194,7 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
             style={{
               fontSize: '32px', fontWeight: 400,
               background: 'none', border: 'none',
-              color: isActive(p.href) ? '#faf9f6' : '#aaa7a3',
+              color: isActive(p.href) ? '#faf9f6' : '#d6d2cc',
               cursor: 'pointer', fontFamily: 'DM Sans, sans-serif',
               letterSpacing: '-0.5px',
               transition: 'color 0.15s ease',
@@ -226,14 +211,14 @@ export function Nav({ items, logo }: { items?: CMSNavItem[]; logo?: string | nul
           onClick={() => { router.push('/contact'); setMenuOpen(false) }}
           style={{
             fontFamily: 'DM Sans, sans-serif', fontSize: '16px', fontWeight: 500,
-            borderRadius: '50px', padding: '12px 28px', cursor: 'pointer',
+            borderRadius: '10px', padding: '12px 28px', cursor: 'pointer',
             background: 'var(--text)', color: 'var(--bg)', border: 'none',
             display: 'inline-flex', alignItems: 'center', gap: '8px',
-            transition: 'filter 0.18s ease, transform 0.18s ease',
+            transition: 'filter 0.18s ease',
           }}
           className="pop-button"
-          onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
-          onMouseLeave={e => { e.currentTarget.style.filter = ''; e.currentTarget.style.transform = '' }}
+          onMouseEnter={e => { e.currentTarget.style.filter = 'brightness(1.08)' }}
+          onMouseLeave={e => { e.currentTarget.style.filter = '' }}
         >
           <Mail size={16} />
           {copy.navButtonLabel}

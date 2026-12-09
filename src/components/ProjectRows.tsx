@@ -1,7 +1,6 @@
 'use client'
 
 import { choiceLabel } from '@/lib/labels'
-import type { SiteContentData } from '@/lib/site-content-defaults'
 import { useCopy } from './CopyProvider'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -12,9 +11,6 @@ import styles from './ProjectRows.module.css'
 
 const coverOf = (project: CMSProject) =>
   project.thumbnail ?? (typeof project.image === 'object' && project.image?.url ? project.image : null)
-
-/** Code-style label for development work, plain category for everything else. */
-const label = (project: CMSProject, copy: SiteContentData) => (project.tag === 'Development' ? `// ${project.slug}` : choiceLabel(copy, 'tag', project.tag))
 
 const still = (src: string) => !src.startsWith('/project-media/')
 
@@ -73,7 +69,7 @@ function FeaturedCard({ project }: { project: CMSProject }) {
           )}
         </div>
         <div className={styles.text}>
-          <p className={styles.label}>{label(project, copy)}</p>
+          <p className={styles.label}>{choiceLabel(copy, 'tag', project.tag)}</p>
           <h3>{project.title}</h3>
           <p className={styles.desc}>{project.desc}</p>
         </div>
