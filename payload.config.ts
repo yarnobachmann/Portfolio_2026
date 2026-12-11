@@ -1,6 +1,7 @@
 import { buildConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import sharp from 'sharp'
 import { friendly } from './src/payload/fields/friendly.ts'
 import path from 'path'
@@ -33,7 +34,25 @@ if (process.env.NODE_ENV === 'production' && !isBuild && (process.env.PAYLOAD_SE
   throw new Error('PAYLOAD_SECRET must be set to at least 32 characters in production.')
 }
 
+// Without these settings Payload only logs that it would have sent something.
+const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM } = process.env
+const email = SMTP_HOST && !isBuild
+  ? nodemailerAdapter({
+      defaultFromAddress: EMAIL_FROM || SMTP_USER || '',
+      defaultFromName: 'Yarno Bachmann',
+      transportOptions: {
+        host: SMTP_HOST,
+        port: Number(SMTP_PORT) || 587,
+        // 465 is encrypted from the start; other ports must upgrade before logging in.
+        secure: Number(SMTP_PORT) === 465,
+        requireTLS: true,
+        auth: { user: SMTP_USER, pass: SMTP_PASS },
+      },
+    })
+  : undefined
+
 export default buildConfig({
+  ...(email ? { email } : {}),
   ...(SITE_URL ? { serverURL: SITE_URL, cors: [SITE_URL], csrf: [SITE_URL] } : {}),
   graphQL: { disable: true },
   admin: {
