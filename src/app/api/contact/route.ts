@@ -1,5 +1,6 @@
 import { siteContentDefaults } from '@/lib/site-content-defaults'
 import { getSiteContent } from '@/lib/cms/site-content'
+import { getSiteSettings } from '@/lib/cms/site-settings'
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
 import { clientKey, isRateLimited } from '@/lib/rate-limit'
@@ -63,19 +64,36 @@ export async function POST(req: Request) {
     console.error('Contact message could not be stored:', error instanceof Error ? error.message : error)
   }
 
+  const notice = `New ${inquiryType} inquiry from ${name} (${email})\nSubject: ${subject}\n${message}`
+
   let notified = false
+  if (process.env.SMTP_HOST) {
+    try {
+      const payload = await getPayload()
+      await payload.sendEmail({
+        to: (await getSiteSettings()).email,
+        replyTo: { name, address: email },
+        subject: `Website: ${subject}`,
+        // Plain text, so nothing a visitor types is read as HTML.
+        text: notice,
+      })
+      notified = true
+    } catch (error) {
+      console.error('Contact email failed:', error instanceof Error ? error.message : error)
+    }
+  }
+
   const webhook = process.env.CONTACT_WEBHOOK_URL
   if (webhook) {
     try {
-      const content = `New ${inquiryType} inquiry from ${name} (${email})\nSubject: ${subject}\n${message}`
       const response = await fetch(webhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // allowed_mentions stops a visitor from pinging people through the message.
-        body: JSON.stringify({ content: content.slice(0, 2000), allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ content: notice.slice(0, 2000), allowed_mentions: { parse: [] } }),
         signal: AbortSignal.timeout(5000),
       })
-      notified = response.ok
+      notified ||= response.ok
     } catch {
       console.error('Contact webhook failed.')
     }

@@ -46,6 +46,10 @@ const email = SMTP_HOST && !isBuild
         // 465 is encrypted from the start; other ports must upgrade before logging in.
         secure: Number(SMTP_PORT) === 465,
         requireTLS: true,
+        // The contact form waits for this, so give up on an unreachable server quickly.
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 20_000,
         auth: { user: SMTP_USER, pass: SMTP_PASS },
       },
     })
