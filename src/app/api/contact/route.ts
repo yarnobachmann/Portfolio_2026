@@ -2,7 +2,7 @@ import { siteContentDefaults } from '@/lib/site-content-defaults'
 import { getSiteContent } from '@/lib/cms/site-content'
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
-import { isRateLimited } from '@/lib/rate-limit'
+import { clientKey, isRateLimited } from '@/lib/rate-limit'
 
 const VALID_TYPES = ['Web Project', 'Photo Shoot', 'Internship / Job', 'Print / License', 'Other'] as const
 const LIMITS = { name: 120, email: 200, subject: 200, message: 5000 }
@@ -13,10 +13,6 @@ const fail = (error: string, status: number) => NextResponse.json({ ok: false, e
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const oneLine = (value: string) => value.replace(/[\r\n\t]+/g, ' ')
-
-/** The right-most forwarded address is the one added by our own proxy; earlier entries can be forged. */
-const clientKey = (req: Request) =>
-  req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || req.headers.get('x-real-ip') || 'unknown'
 
 export async function POST(req: Request) {
   if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {

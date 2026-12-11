@@ -1,5 +1,6 @@
 'use client'
 
+import SiteImage from './SiteImage'
 import { useCopy } from './CopyProvider'
 import { useEffect, useRef, useState } from 'react'
 import { Award, X } from 'lucide-react'
@@ -34,7 +35,7 @@ export function CertificationsSection({ eyebrow, title, items = [] }: { eyebrow?
             <li key={`${cert.title}-${cert.date}`}>
               <button type="button" onClick={() => setOpen(cert)} disabled={!preview} onContextMenu={block}>
                 <span className={styles.sheet}>
-                  {preview ? <img src={preview} alt="" loading="lazy" draggable={false} /> : <Award size={40} strokeWidth={1.2} />}
+                  {preview ? <SiteImage src={preview} alt="" width={640} height={480} sizes="(max-width: 1000px) 47vw, 320px" draggable={false} /> : <Award size={40} strokeWidth={1.2} />}
                   {preview && <span className={styles.open}>{copy.certificateViewLabel}</span>}
                 </span>
                 <strong>{cert.title}</strong>

@@ -2,7 +2,7 @@
 
 import { choiceLabel } from '@/lib/labels'
 import { useCopy } from './CopyProvider'
-import Image from 'next/image'
+import SiteImage from './SiteImage'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { ArrowUpRight, Volume2, VolumeX } from 'lucide-react'
@@ -11,8 +11,6 @@ import styles from './ProjectRows.module.css'
 
 const coverOf = (project: CMSProject) =>
   project.thumbnail ?? (typeof project.image === 'object' && project.image?.url ? project.image : null)
-
-const still = (src: string) => !src.startsWith('/project-media/')
 
 /** Large two-column images for the featured work. A project video plays while hovered, with sound when it has any. */
 export function FeaturedRows({ projects }: { projects: CMSProject[] }) {
@@ -60,8 +58,8 @@ function FeaturedCard({ project }: { project: CMSProject }) {
       <Link href={'/projects/' + project.slug} className={styles.row}>
         <div className={styles.media}>
           {cover && (
-            <Image src={cover.url} alt={cover.alt || project.title} fill sizes="(max-width: 800px) 94vw, 660px"
-              unoptimized={still(cover.url)} style={{ objectFit: portrait ? 'contain' : 'cover' }} />
+            <SiteImage src={cover.url} alt={cover.alt || project.title} fill sizes="(max-width: 800px) 94vw, 660px"
+              style={{ objectFit: portrait ? 'contain' : 'cover' }} />
           )}
           {video && (
             <video ref={player} className={styles.video} src={video.src} muted loop playsInline preload="none" aria-hidden="true"
@@ -97,7 +95,7 @@ export function ProjectList({ projects }: { projects: CMSProject[] }) {
             <Link href={'/projects/' + project.slug}>
               <span className={styles.shot}>
                 {cover && (
-                  <Image src={cover.url} alt="" fill sizes="(max-width: 800px) 94vw, 620px" unoptimized={still(cover.url)}
+                  <SiteImage src={cover.url} alt="" fill sizes="(max-width: 800px) 94vw, 620px"
                     style={{ objectFit: portrait ? 'contain' : 'cover' }} />
                 )}
                 <span className={styles.arrow}><ArrowUpRight size={18} /></span>

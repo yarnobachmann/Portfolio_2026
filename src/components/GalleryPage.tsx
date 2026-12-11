@@ -1,9 +1,9 @@
 'use client'
 
+import SiteImage from './SiteImage'
 import { choiceLabel } from '@/lib/labels'
 import { useCopy } from './CopyProvider'
 import { useRef, useState, useEffect } from 'react'
-import Image from 'next/image'
 import { useBreakpoint } from '@/hooks/useBreakpoint'
 import PageHeader from './PageHeader'
 import WallBanner from './WallBanner'
@@ -67,18 +67,13 @@ function GalleryPhoto({
       }}
     >
       {photo.image?.url && (
-        <img
+        <SiteImage
           src={photo.image.thumbnailUrl || photo.image.url}
           loading={isFeature ? 'eager' : 'lazy'}
-          decoding="async"
           alt={photo.image.alt || photo.title}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
+          fill
+          sizes="(max-width: 640px) 94vw, (max-width: 1100px) 33vw, 420px"
+          style={{ objectFit: 'cover' }}
         />
       )}
 
