@@ -1,8 +1,9 @@
 import { siteContentDefaults } from '@/lib/site-content-defaults'
 import { getSiteContent } from '@/lib/cms/site-content'
+import { getSiteSettings } from '@/lib/cms/site-settings'
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
-import { isRateLimited } from '@/lib/rate-limit'
+import { clientKey, isRateLimited } from '@/lib/rate-limit'
 
 const VALID_TYPES = ['Web Project', 'Photo Shoot', 'Internship / Job', 'Print / License', 'Other'] as const
 const LIMITS = { name: 120, email: 200, subject: 200, message: 5000 }
@@ -13,10 +14,6 @@ const fail = (error: string, status: number) => NextResponse.json({ ok: false, e
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 const oneLine = (value: string) => value.replace(/[\r\n\t]+/g, ' ')
-
-/** The right-most forwarded address is the one added by our own proxy; earlier entries can be forged. */
-const clientKey = (req: Request) =>
-  req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || req.headers.get('x-real-ip') || 'unknown'
 
 export async function POST(req: Request) {
   if (!req.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
@@ -67,19 +64,36 @@ export async function POST(req: Request) {
     console.error('Contact message could not be stored:', error instanceof Error ? error.message : error)
   }
 
+  const notice = `New ${inquiryType} inquiry from ${name} (${email})\nSubject: ${subject}\n${message}`
+
   let notified = false
+  if (process.env.SMTP_HOST) {
+    try {
+      const payload = await getPayload()
+      await payload.sendEmail({
+        to: (await getSiteSettings()).email,
+        replyTo: { name, address: email },
+        subject: `Website: ${subject}`,
+        // Plain text, so nothing a visitor types is read as HTML.
+        text: notice,
+      })
+      notified = true
+    } catch (error) {
+      console.error('Contact email failed:', error instanceof Error ? error.message : error)
+    }
+  }
+
   const webhook = process.env.CONTACT_WEBHOOK_URL
   if (webhook) {
     try {
-      const content = `New ${inquiryType} inquiry from ${name} (${email})\nSubject: ${subject}\n${message}`
       const response = await fetch(webhook, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         // allowed_mentions stops a visitor from pinging people through the message.
-        body: JSON.stringify({ content: content.slice(0, 2000), allowed_mentions: { parse: [] } }),
+        body: JSON.stringify({ content: notice.slice(0, 2000), allowed_mentions: { parse: [] } }),
         signal: AbortSignal.timeout(5000),
       })
-      notified = response.ok
+      notified ||= response.ok
     } catch {
       console.error('Contact webhook failed.')
     }

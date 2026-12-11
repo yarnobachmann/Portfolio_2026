@@ -1,5 +1,6 @@
 'use client'
 
+import SiteImage from './SiteImage'
 import Blocks from './Blocks'
 import { toPageBlocks } from '@/lib/blocks'
 import Link from 'next/link'
@@ -98,7 +99,7 @@ export default function HomePage({
           <div data-edit="link:/edit/list/gallery" className={`${styles.wrap} ${styles.photos}`}>
             {featuredPhotos.filter(photo => photo.image?.url).slice(0, 3).map(photo => (
               <Link key={photo.id} href="/gallery" className={styles.photo}>
-                <img src={photo.image!.thumbnailUrl || photo.image!.url} alt={photo.image!.alt || photo.title} loading="lazy" decoding="async" />
+                <SiteImage src={photo.image!.thumbnailUrl || photo.image!.url} alt={photo.image!.alt || photo.title} fill sizes="(max-width: 639px) 94vw, (max-width: 900px) 47vw, 400px" />
                 <span><small>{photo.filter}</small>{photo.title}</span>
               </Link>
             ))}

@@ -4,7 +4,7 @@
 'use client'
 
 import { useCopy } from './CopyProvider'
-import Image from 'next/image'
+import SiteImage from './SiteImage'
 import { useId, useRef, useState, type MouseEvent } from 'react'
 import type { ProjectImage } from '@/lib/cms/projects'
 import styles from './ProjectDetail.module.css'
@@ -39,9 +39,8 @@ export default function ProjectVisuals({ visuals, title }: { visuals: ProjectIma
                 setSelected(index)
                 dialog.current?.showModal()
               }}>
-              <Image src={image.url} alt={image.alt ?? title} width={image.width ?? 1200} height={image.height ?? 750}
-                sizes={visuals.length === 1 ? '(max-width: 720px) 92vw, 920px' : '(max-width: 720px) 92vw, 480px'}
-                unoptimized={!image.url.startsWith('/project-media/')} />
+              <SiteImage src={image.url} alt={image.alt ?? title} width={image.width ?? 1200} height={image.height ?? 750}
+                sizes={visuals.length === 1 ? '(max-width: 720px) 92vw, 920px' : '(max-width: 720px) 92vw, 480px'} />
               <span aria-hidden="true">↗</span>
             </button>
             {image.alt && <figcaption>{image.alt}</figcaption>}
@@ -74,8 +73,8 @@ export default function ProjectVisuals({ visuals, title }: { visuals: ProjectIma
         </div>
         {current && (
           <figure>
-            <Image src={current.url} alt={current.alt ?? title} width={current.width ?? 1200} height={current.height ?? 750}
-              sizes="94vw" unoptimized={!current.url.startsWith('/project-media/')} />
+            <SiteImage src={current.url} alt={current.alt ?? title} width={current.width ?? 1200} height={current.height ?? 750}
+              sizes="94vw" />
             <figcaption id={descriptionId} aria-live="polite">{current.alt} <span>{(selected ?? 0) + 1} / {visuals.length}</span></figcaption>
           </figure>
         )}

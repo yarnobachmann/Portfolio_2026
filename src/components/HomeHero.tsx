@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import SiteImage from './SiteImage'
 import { ArrowRight, Image as ImageIcon } from 'lucide-react'
 import styles from './HomeHero.module.css'
 import type { CMSHomepage } from '@/lib/cms/homepage'
@@ -43,7 +44,7 @@ export default function HomeHero({ homepage, name }: { homepage: CMSHomepage; na
       <section data-edit="homepage__heroImage,homepage__heroCutout,homepage__heroPrimaryHref,homepage__heroSecondaryHref,homepage__heroSidePanelEnabled,homepage__heroSidePanelEyebrow,homepage__heroSidePanelText" className={styles.hero}>
         <div className={styles.media}>
           <div className={styles.frame}>
-            <Image src={heroBg} alt="" fill priority quality={90} sizes="(max-width: 800px) 300vw, 160vw" unoptimized={/^https?:/.test(heroBg)} style={{ objectFit: 'cover' }} />
+            <SiteImage src={heroBg} alt="" fill priority sizes="(max-width: 800px) 300vw, 160vw" style={{ objectFit: 'cover' }} />
           </div>
           <div className={styles.word} data-hero-word aria-hidden="true"><span className="hero-rise">{first}</span></div>
           {cutout && (

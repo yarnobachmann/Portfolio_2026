@@ -4,7 +4,7 @@
 import Blocks, { blockId } from './Blocks'
 import { choiceLabel } from '@/lib/labels'
 import { useCopy } from './CopyProvider'
-import Image from 'next/image'
+import SiteImage from './SiteImage'
 import Link from 'next/link'
 import type { CMSProject, ProjectImage } from '@/lib/cms/projects'
 import ProjectVisuals from './ProjectVisuals'
@@ -86,9 +86,8 @@ export default function ProjectDetail({ project, next, covers = [], slot }: {
         {hero && (
           <figure data-edit="hero,image" className={styles.hero} data-compact={Boolean(hero.width && hero.height && hero.width / hero.height < 1.18)}>
             <div className={styles.heroMedia}>
-              <Image src={hero.url} alt={hero.alt || project.title} width={hero.width ?? 1440} height={hero.height ?? 900}
-                sizes="(max-width: 720px) 94vw, (max-width: 1400px) 92vw, 1280px" preload
-                unoptimized={!hero.url.startsWith('/project-media/')} />
+              <SiteImage src={hero.url} alt={hero.alt || project.title} width={hero.width ?? 1440} height={hero.height ?? 900}
+                sizes="(max-width: 720px) 94vw, (max-width: 1400px) 92vw, 1280px" preload />
             </div>
             {hero.alt && <figcaption>{hero.alt}</figcaption>}
           </figure>
